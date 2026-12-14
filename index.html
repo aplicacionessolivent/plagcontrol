@@ -1862,64 +1862,45 @@
       const dateDisplay = now.toLocaleString('es-ES');
       const fileDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-      let txt = "====================================================================
-";
-      txt += "PLAGCONTROL PRO — COPIA DE SEGURIDAD DE CREDENCIALES Y ACCESOS
-";
-      txt += "====================================================================
-";
-      txt += `Fecha de exportación: ${dateDisplay}
-`;
-      txt += `Generado por: ${currentUser.name}
-
-`;
-      txt += "1. ENLACES DEL SISTEMA
-";
-      txt += "--------------------------------------------------------------------
-";
-      txt += `• Aplicación Web: https://aplicacionessollivent.github.io/plagcontrol/
-`;
-      txt += `• Conector Google Apps Script: ${appState.cloudUrl || 'No configurado'}
-`;
-      txt += `• Token Secreto de API: ${appState.apiToken ? appState.apiToken : '(No configurado / en blanco)'}
-
-`;
-      txt += "2. USUARIOS Y CONTRASEÑAS ACTIVAS
-";
-      txt += "--------------------------------------------------------------------
-";
+      const lines = [
+        "====================================================================",
+        "PLAGCONTROL PRO — COPIA DE SEGURIDAD DE CREDENCIALES Y ACCESOS",
+        "====================================================================",
+        `Fecha de exportación: ${dateDisplay}`,
+        `Generado por: ${currentUser.name}`,
+        "",
+        "1. ENLACES DEL SISTEMA",
+        "--------------------------------------------------------------------",
+        "• Aplicación Web: https://aplicacionessollivent.github.io/plagcontrol/",
+        `• Conector Google Apps Script: ${appState.cloudUrl || 'No configurado'}`,
+        `• Token Secreto de API: ${appState.apiToken ? appState.apiToken : '(No configurado / en blanco)'}`,
+        "",
+        "2. USUARIOS Y CONTRASEÑAS ACTIVAS",
+        "--------------------------------------------------------------------"
+      ];
 
       appState.users.forEach((u, idx) => {
         const clientObj = appState.clients.find(c => c.id === u.client);
         const clientLabel = u.client === 'ALL' ? 'Todos los Centros' : (clientObj ? clientObj.name : u.client);
-        txt += `${idx + 1}. ${u.name}
-`;
-        txt += `   - Rol: ${u.role}
-`;
-        txt += `   - Centro asignado: ${clientLabel}
-`;
-        txt += `   - Contraseña / PIN: ${u.pin}
-
-`;
+        lines.push(`${idx + 1}. ${u.name}`);
+        lines.push(`   - Rol: ${u.role}`);
+        lines.push(`   - Centro asignado: ${clientLabel}`);
+        lines.push(`   - Contraseña / PIN: ${u.pin}`);
+        lines.push("");
       });
 
-      txt += "3. RECUPERACIÓN DE EMERGENCIA (SI OLVIDAS LA CLAVE DE ADMIN)
-";
-      txt += "--------------------------------------------------------------------
-";
-      txt += "Si pierdes este archivo y olvidas la contraseña del Administrador:
-";
-      txt += "1) Entra en Google Drive con la cuenta 'aplicacionessollivent@gmail.com'.
-";
-      txt += "2) Abre la hoja de cálculo 'Base_Datos_PlagControl'.
-";
-      txt += "3) Ve a la pestaña inferior 'Configuracion' y mira la celda B2 (MASTER_STATE).
-";
-      txt += "4) Busca el texto "role":"ADMIN" y justo al lado verás "pin":"TU_CLAVE".
-";
-      txt += "====================================================================
-";
+      lines.push(
+        "3. RECUPERACIÓN DE EMERGENCIA (SI OLVIDAS LA CLAVE DE ADMIN)",
+        "--------------------------------------------------------------------",
+        "Si pierdes este archivo y olvidas la contraseña del Administrador:",
+        "1) Entra en Google Drive con la cuenta 'aplicacionessollivent@gmail.com'.",
+        "2) Abre la hoja de cálculo 'Base_Datos_PlagControl'.",
+        "3) Ve a la pestaña inferior 'Configuracion' y mira la celda B2 (MASTER_STATE).",
+        '4) Busca el texto "role":"ADMIN" y justo al lado verás "pin":"TU_CLAVE".',
+        "===================================================================="
+      );
 
+      const txt = lines.join("\r\n");
       const blob = new Blob([txt], { type: 'text/plain;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');

@@ -872,6 +872,11 @@
     if (typeof appState.apiToken !== 'string') appState.apiToken = "";
     if (!Array.isArray(appState.offlineQueue)) appState.offlineQueue = [];
     if (!appState.pheromoneAlertDays) appState.pheromoneAlertDays = 90;
+    appState.clients.forEach(c => {
+      (c.records || []).forEach(r => {
+        if (r.fecha || r.fecha_iso) r.fecha = formatShortDate(r.fecha, r.fecha_iso);
+      });
+    });
 
     let chartEvolInstance = null;
     let chartPTDInstance = null;
@@ -1165,11 +1170,28 @@
     }
 
     function parseDateStr(fechaStr, fechaIso) {
-      if (fechaIso) return new Date(fechaIso);
+      if (fechaStr && typeof fechaStr === 'string' && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(fechaStr.trim())) {
+        const [d, m, y] = fechaStr.trim().split('/');
+        return new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
+      }
+      if (fechaIso) {
+        const dIso = new Date(fechaIso);
+        if (!isNaN(dIso.getTime())) return dIso;
+      }
       if (!fechaStr) return new Date(0);
-      const parts = fechaStr.split('/');
-      if (parts.length === 3) return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
       return new Date(fechaStr);
+    }
+
+    function formatShortDate(str, iso) {
+      if (str && typeof str === 'string' && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(str.trim())) {
+        const [d, m, y] = str.trim().split('/');
+        return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${y}`;
+      }
+      const dObj = parseDateStr(str, iso);
+      if (!isNaN(dObj.getTime()) && dObj.getTime() > 0) {
+        return `${String(dObj.getDate()).padStart(2, '0')}/${String(dObj.getMonth() + 1).padStart(2, '0')}/${dObj.getFullYear()}`;
+      }
+      return String(str || '');
     }
 
     function getTrapPheromoneInfo(trapId) {
@@ -1463,7 +1485,7 @@
         }
 
         tr.innerHTML = `
-          <td style="font-weight:600; white-space:nowrap;">${escapeHTML(r.fecha)} ${r.hora ? `<br><span style="font-size:0.7rem; color:#64748b;">${escapeHTML(r.hora)}</span>` : ''}</td>
+          <td style="font-weight:600; white-space:nowrap;">${escapeHTML(formatShortDate(r.fecha, r.fecha_iso))} ${r.hora ? `<br><span style="font-size:0.7rem; color:#64748b;">${escapeHTML(r.hora)}</span>` : ''}</td>
           <td><span class="badge badge-t">${escapeHTML(r.trampa_id)}</span></td>
           <td>${escapeHTML(r.nombre)}</td>
           <td>${Number(r.machos) || 0}</td>
@@ -1536,13 +1558,14 @@
 
       const dateMap = {};
       filtered.forEach(r => {
-        if (!dateMap[r.fecha]) {
-          dateMap[r.fecha] = { fecha_iso: r.fecha_iso, machos: 0, hembras: 0, desc: 0, total: 0 };
+        const cleanFecha = formatShortDate(r.fecha, r.fecha_iso);
+        if (!dateMap[cleanFecha]) {
+          dateMap[cleanFecha] = { fecha_iso: r.fecha_iso || cleanFecha, machos: 0, hembras: 0, desc: 0, total: 0 };
         }
-        dateMap[r.fecha].machos += Number(r.machos) || 0;
-        dateMap[r.fecha].hembras += Number(r.hembras) || 0;
-        dateMap[r.fecha].desc += Number(r.descabezados) || 0;
-        dateMap[r.fecha].total += Number(r.total_gen) || 0;
+        dateMap[cleanFecha].machos += Number(r.machos) || 0;
+        dateMap[cleanFecha].hembras += Number(r.hembras) || 0;
+        dateMap[cleanFecha].desc += Number(r.descabezados) || 0;
+        dateMap[cleanFecha].total += Number(r.total_gen) || 0;
       });
 
       const sortedDates = Object.keys(dateMap).sort((a, b) => parseDateStr(a, dateMap[a].fecha_iso) - parseDateStr(b, dateMap[b].fecha_iso));
@@ -1839,7 +1862,7 @@
       const client = getActiveClient();
       let csv = "Fecha,Hora,ID Trampa,Nombre,Machos,Hembras,Descabezados,Total Sexados,Total General,Operario,Observaciones\n";
       (client.records || []).forEach(r => {
-        csv += `"${r.fecha}","${r.hora || ''}","${r.trampa_id}","${r.nombre}",${r.machos},${r.hembras},${r.descabezados},${r.total_sex},${r.total_gen},"${(r.operario || '').replace(/"/g, '""')}","${(r.obs || '').replace(/"/g, '""')}"\n`;
+        csv += `"${formatShortDate(r.fecha, r.fecha_iso)}","${r.hora || ''}","${r.trampa_id}","${r.nombre}",${r.machos},${r.hembras},${r.descabezados},${r.total_sex},${r.total_gen},"${(r.operario || '').replace(/"/g, '""')}","${(r.obs || '').replace(/"/g, '""')}"\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -2004,6 +2027,11 @@
         const json = await res.json();
         if (json && json.status === 'ok' && json.data) {
           if (Array.isArray(json.data.clients) && json.data.clients.length > 0) {
+            json.data.clients.forEach(c => {
+              (c.records || []).forEach(r => {
+                r.fecha = formatShortDate(r.fecha, r.fecha_iso);
+              });
+            });
             appState.clients = json.data.clients;
           }
           if (Array.isArray(json.data.users) && json.data.users.length > 0) {

@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PlagControl Pro">
+  <link id="pwaManifestLink" rel="manifest" href="">
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="">
   <title>PlagControl Pro — Plataforma de Vigilancia y Control de Plagas</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -270,15 +277,56 @@
 
     /* INFORME IMPRIMIBLE */
     @media print {
-      header, .client-bar, nav.bottom-nav, .btn, .no-print, #loginOverlay, #pinPromptModal { display: none !important; }
-      body { padding: 0; background: white; }
-      .container { max-width: 100%; padding: 0; }
-      .card { border: none; box-shadow: none; margin-bottom: 20px; }
-      .print-header { display: block !important; margin-bottom: 20px; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; }
+      header, .client-bar, nav.bottom-nav, .btn, .no-print, .filter-bar, #loginOverlay, #pinPromptModal, #printOptionsPanel { display: none !important; }
+      body { padding: 0 !important; margin: 0 !important; background: white !important; font-size: 9pt !important; color: #0f172a !important; }
+      .container { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .card { border: none !important; box-shadow: none !important; margin-bottom: 26px !important; padding: 0 !important; background: transparent !important; page-break-inside: avoid !important; }
+      .card-title { font-size: 1.02rem !important; margin-bottom: 12px !important; padding-top: 6px !important; border-bottom: 1.5px solid #cbd5e1 !important; padding-bottom: 5px !important; page-break-after: avoid !important; }
+      .print-header { display: block !important; margin-bottom: 18px !important; border-bottom: 2px solid #1e3a8a !important; padding-bottom: 10px !important; page-break-inside: avoid !important; }
       .tab-content { display: block !important; }
       #tab-rutas, #tab-admin { display: none !important; }
+      .chart-container { height: 250px !important; max-height: 250px !important; width: 100% !important; margin-bottom: 24px !important; page-break-inside: avoid !important; }
+      .chart-container canvas { max-height: 250px !important; width: 100% !important; }
+      .table-responsive { max-height: none !important; overflow: visible !important; }
+      #tab-datos { margin-top: 28px !important; page-break-before: auto !important; }
+      #tab-datos .card { page-break-inside: auto !important; }
+      table { width: 100% !important; font-size: 8.2pt !important; }
+      thead { display: table-header-group !important; }
+      tr { page-break-inside: avoid !important; }
+      body.print-hide-charts #chartCardEvolucion,
+      body.print-hide-charts #chartCardPTD { display: none !important; }
+      body.print-hide-table #tab-datos { display: none !important; }
+      body.print-hide-col-0 .col-print-0,
+      body.print-hide-col-1 .col-print-1,
+      body.print-hide-col-2 .col-print-2,
+      body.print-hide-col-3 .col-print-3,
+      body.print-hide-col-4 .col-print-4,
+      body.print-hide-col-5 .col-print-5,
+      body.print-hide-col-6 .col-print-6,
+      body.print-hide-col-7 .col-print-7,
+      body.print-hide-col-8 .col-print-8 { display: none !important; }
     }
     .print-header { display: none; }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .filter-bar label { font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase; }
+    .filter-bar select, .filter-bar input[type="date"] {
+      padding: 5px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      background: white;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -355,10 +403,11 @@
 
   <div class="container">
 
-    <!-- CABECERA PARA IMPRESIÓN OFICIAL -->
+    <!-- CABECERA PARA IMPRESIÓN / PDF -->
     <div class="print-header">
-      <h2 style="color:#1e3a8a; margin-bottom:4px;">INFORME OFICIAL DE CONTROL DE PLAGAS</h2>
-      <p style="font-size:0.9rem; color:#475569;" id="printClientInfo">Centro: Ayuntamiento de Alaquàs | Fecha de emisión: <span id="printDate"></span></p>
+      <h2 style="color:#1e3a8a; margin-bottom:4px; font-size:1.15rem;">INFORME DE VIGILANCIA Y CONTROL DE PLAGAS</h2>
+      <p style="font-size:0.86rem; color:#334155; font-weight:600;" id="printClientInfo">Centro: Ayuntamiento de Alaquàs</p>
+      <p style="font-size:0.82rem; color:#475569; margin-top:2px;" id="printScopeInfo">Ámbito: Todo el Centro | Periodo: Histórico completo | Emisión: <span id="printDate"></span></p>
     </div>
 
     <!-- ========================================== -->
@@ -392,6 +441,51 @@
     <!-- TAB 2: ANÁLISIS, GRÁFICOS Y CLIENTE        -->
     <!-- ========================================== -->
     <div id="tab-analisis" class="tab-content">
+      <div class="filter-bar no-print">
+        <div style="display:flex; align-items:center; gap:5px;">
+          <label>📍 Trampa:</label>
+          <select id="filterTrapChart" onchange="updateCharts()">
+            <option value="ALL">Todo el Centro</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <label>📅 Desde:</label>
+          <input type="date" id="filterChartDateFrom" onchange="updateCharts()">
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <label>Hasta:</label>
+          <input type="date" id="filterChartDateTo" onchange="updateCharts()">
+        </div>
+        <button class="btn btn-secondary" onclick="resetChartFilters()" style="padding:5px 9px; font-size:0.78rem;">🔄 Limpiar</button>
+        <div style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="togglePrintOptionsPanel()" style="padding:5px 10px; font-size:0.78rem;">⚙️ Configurar PDF</button>
+          <button class="btn btn-primary" onclick="prepareAndPrint()" style="padding:5px 11px; font-size:0.8rem;">🖨️ Informe PDF</button>
+        </div>
+      </div>
+
+      <!-- PANEL PERSONALIZACIÓN DE INFORME PDF -->
+      <div id="printOptionsPanel" class="card no-print" style="display:none; background:#f8fafc; border:1.5px solid #bfdbfe;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:0.84rem; color:#1e3a8a;">📑 Elementos y columnas a incluir en el Informe PDF:</strong>
+          <div style="font-size:0.75rem; display:flex; gap:10px;">
+            <span onclick="setAllPrintChecks(true)" style="cursor:pointer; color:#2563eb; text-decoration:underline; font-weight:600;">Marcar todo</span>
+            <span onclick="setAllPrintChecks(false)" style="cursor:pointer; color:#64748b; text-decoration:underline;">Desmarcar todo</span>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap:6px; font-size:0.78rem;">
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#1e3a8a;"><input type="checkbox" id="chkPrintCharts" checked> 📊 Gráficas</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="0" checked> Fecha / Hora</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="1" checked> Trampa</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="2" checked> Ubicación</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="3" checked> Machos (M)</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="4" checked> Hembras (H)</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="5" checked> Descabezados</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="6" checked> Tot. General</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="7"> Operario</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="8" checked> Observaciones</label>
+        </div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card">
           <span>Machos</span>
@@ -411,26 +505,23 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="chartCardEvolucion">
         <div class="card-title">
           <span>Evolución Temporal de Capturas</span>
-          <div style="display:flex; gap:8px;">
-            <select id="filterTrapChart" class="form-control" style="width:auto; padding:4px 8px; font-size:0.82rem;" onchange="updateCharts()">
-              <option value="ALL">Todo el Centro</option>
-            </select>
-            <button class="btn btn-secondary no-print" onclick="window.print()" style="padding:4px 8px; font-size:0.8rem;">
-              🖨️ Informe PDF
-            </button>
-          </div>
         </div>
         <div class="chart-container">
           <canvas id="chartEvolucion"></canvas>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="chartCardPTD">
         <div class="card-title">
           <span>Presión de Plaga — Índice PTD (Capturas / Día)</span>
+          <select id="filterPtdMode" class="form-control no-print" style="width:auto; padding:4px 8px; font-size:0.8rem;" onchange="updateCharts()">
+            <option value="BOTH">Ambas Curvas (Global y Sexado)</option>
+            <option value="SEX">Solo Sexado (M + H)</option>
+            <option value="GLOBAL">Solo Global (M + H + Desc.)</option>
+          </select>
         </div>
         <div class="chart-container">
           <canvas id="chartPTD"></canvas>
@@ -444,26 +535,56 @@
     <div id="tab-datos" class="tab-content">
       <div class="card">
         <div class="card-title">
-          <span>Registros de Inspección</span>
+          <span>Registros de Inspección <span id="tableCountBadge" style="font-size:0.78rem; color:#64748b; font-weight:600;"></span></span>
           <div style="display:flex; gap:8px;">
             <button class="btn btn-success no-print" onclick="exportToCSV()" style="padding:6px 12px; font-size:0.82rem;">
-              📥 Exportar CSV
+              📥 Exportar CSV Filtrado
             </button>
           </div>
         </div>
+
+        <div class="filter-bar no-print">
+          <div style="display:flex; align-items:center; gap:5px;">
+            <label>📍 Trampa:</label>
+            <select id="filterTableTrap" onchange="renderTable()">
+              <option value="ALL">Todas las trampas</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <label>📅 Desde:</label>
+            <input type="date" id="filterTableDateFrom" onchange="renderTable()">
+          </div>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <label>Hasta:</label>
+            <input type="date" id="filterTableDateTo" onchange="renderTable()">
+          </div>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <label>⚡ Incidencia:</label>
+            <select id="filterTableIncidence" onchange="renderTable()">
+              <option value="ALL">Todas</option>
+              <option value="FEROMONA">🧪 Cambio de feromona</option>
+              <option value="VOLCADA">⚠️ Trampa volcada / caída</option>
+              <option value="PIEZA">🧩 Deterioro / falta pieza</option>
+              <option value="REPUESTA">🔄 Trampa repuesta</option>
+              <option value="CAPTURAS">🪲 Con capturas (&gt; 0)</option>
+            </select>
+          </div>
+          <button class="btn btn-secondary" onclick="resetTableFilters()" style="padding:5px 9px; font-size:0.78rem;">🔄 Limpiar</button>
+        </div>
+
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
-                <th>Fecha / Hora</th>
-                <th>Trampa</th>
-                <th>Ubicación</th>
-                <th>M</th>
-                <th>H</th>
-                <th>Desc.</th>
-                <th>Tot. Gen.</th>
-                <th>Operario</th>
-                <th>Observaciones / Incidencias</th>
+                <th class="col-print-0">Fecha / Hora</th>
+                <th class="col-print-1">Trampa</th>
+                <th class="col-print-2">Ubicación</th>
+                <th class="col-print-3">M</th>
+                <th class="col-print-4">H</th>
+                <th class="col-print-5">Desc.</th>
+                <th class="col-print-6">Tot. Gen.</th>
+                <th class="col-print-7">Operario</th>
+                <th class="col-print-8">Observaciones / Incidencias</th>
                 <th class="no-print">Acción</th>
               </tr>
             </thead>
@@ -912,15 +1033,63 @@
     }
 
     // ==========================================
-    // INICIALIZACIÓN Y LOGIN SEGURO
+    // MODO APP INSTALABLE (PWA) Y CACHÉ OFFLINE
+    // ==========================================
+    function setupPWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1e3a8a"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="270">🪲</text></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+        const appleIcon = document.getElementById('appleTouchIconLink');
+        if (appleIcon) appleIcon.href = iconUrl;
+
+        const manifestObj = {
+          name: "PlagControl Pro — Vigilancia de Plagas",
+          short_name: "PlagControl",
+          start_url: window.location.href.split('#')[0].split('?')[0],
+          display: "standalone",
+          background_color: "#f8fafc",
+          theme_color: "#1e3a8a",
+          icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+          const swCode = `
+            const CACHE_NAME = 'plagcontrol-pwa-v74';
+            self.addEventListener('install', e => {
+              e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll([self.location.href.split('#')[0], 'https://cdn.jsdelivr.net/npm/chart.js']).catch(() => {})));
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET' || e.request.url.includes('script.google.com')) return;
+              e.respondWith(
+                fetch(e.request).then(res => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // INICIALIZACIÓN Y LOGIN SEGURO (SERVIDOR + FALLBACK)
     // ==========================================
     document.addEventListener('DOMContentLoaded', () => {
+      setupPWA();
       document.getElementById('formFecha').valueAsDate = new Date();
       document.getElementById('printDate').textContent = new Date().toLocaleDateString('es-ES');
       const pheroInp = document.getElementById('inputPheromoneDays');
       if (pheroInp) pheroInp.value = appState.pheromoneAlertDays || 90;
 
-      // Sincronizar lista de usuarios desde la nube antes o durante el login para tener contraseñas actualizadas
       if (appState.cloudUrl) {
         pullFullStateFromCloud(false).then(() => populateLoginUserSelect());
       }
@@ -951,12 +1120,54 @@
       });
     }
 
-    function executeLogin() {
+    async function verifyCredentialsWithServer(userId, pin) {
+      if (appState.cloudUrl && navigator.onLine) {
+        try {
+          const res = await fetch(appState.cloudUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'login',
+              token: appState.apiToken || '',
+              data: { user_id: userId, pin: pin }
+            })
+          });
+          const json = await res.json();
+          if (json && json.status === 'ok' && json.user) {
+            return { ok: true, user: json.user };
+          }
+          if (json && json.status === 'denied') {
+            return { ok: false };
+          }
+          // Si Apps Script antiguo devuelve "Acción POST no reconocida", usar verificación local de respaldo
+        } catch (e) {}
+      }
+      const localUser = appState.users.find(u => u.id === userId);
+      if (localUser && localUser.pin && String(localUser.pin) === pin) {
+        return { ok: true, user: localUser };
+      }
+      return { ok: false };
+    }
+
+    async function executeLogin() {
       const userId = document.getElementById('loginUserSelect').value;
       const pin = document.getElementById('loginPinInput').value.trim();
-      const user = appState.users.find(u => u.id === userId);
+      const loginBtn = document.querySelector('#loginOverlay button.btn-primary');
+      if (loginBtn) { loginBtn.disabled = true; loginBtn.textContent = '⏳ Verificando...'; }
 
-      if (user && String(user.pin) === pin) {
+      const auth = await verifyCredentialsWithServer(userId, pin);
+
+      if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = '🔓 Entrar al Sistema'; }
+
+      if (auth.ok && auth.user) {
+        const user = auth.user;
+        const idx = appState.users.findIndex(u => u.id === user.id);
+        if (idx !== -1) {
+          appState.users[idx] = Object.assign({}, appState.users[idx], user, { pin: pin });
+        } else {
+          appState.users.push(Object.assign({}, user, { pin: pin }));
+        }
         sessionStorage.setItem('plagcontrol_session_user', user.id);
         appState.activeUserId = user.id;
         appState.currentRole = user.role;
@@ -1041,12 +1252,20 @@
       setTimeout(() => document.getElementById('pinPromptInput').focus(), 150);
     }
 
-    function confirmSwitchWithPin() {
+    async function confirmSwitchWithPin() {
       const targetUserId = document.getElementById('pinPromptTargetUserId').value;
       const enteredPin = document.getElementById('pinPromptInput').value.trim();
-      const u = appState.users.find(x => x.id === targetUserId);
+      const btn = document.querySelector('#pinPromptModal button.btn-primary');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Verificando...'; }
 
-      if (u && String(u.pin) === enteredPin) {
+      const auth = await verifyCredentialsWithServer(targetUserId, enteredPin);
+
+      if (btn) { btn.disabled = false; btn.textContent = '🔓 Confirmar y Acceder'; }
+
+      if (auth.ok && auth.user) {
+        const u = auth.user;
+        const idx = appState.users.findIndex(x => x.id === u.id);
+        if (idx !== -1) appState.users[idx] = Object.assign({}, appState.users[idx], u, { pin: enteredPin });
         sessionStorage.setItem('plagcontrol_session_user', u.id);
         appState.activeUserId = u.id;
         appState.currentRole = u.role;
@@ -1280,14 +1499,30 @@
 
     function populateTrapSelector() {
       const client = getActiveClient();
-      const sel = document.getElementById('filterTrapChart');
-      sel.innerHTML = '<option value="ALL">Todo el Centro</option>';
-      (client.traps || []).forEach(t => {
-        const opt = document.createElement('option');
-        opt.value = t.id;
-        opt.textContent = `${t.id} — ${t.name}`;
-        sel.appendChild(opt);
-      });
+      const selChart = document.getElementById('filterTrapChart');
+      const selTable = document.getElementById('filterTableTrap');
+      if (selChart) {
+        const prevC = selChart.value;
+        selChart.innerHTML = '<option value="ALL">Todo el Centro</option>';
+        (client.traps || []).forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = `${t.id} — ${t.name}`;
+          if (t.id === prevC) opt.selected = true;
+          selChart.appendChild(opt);
+        });
+      }
+      if (selTable) {
+        const prevT = selTable.value;
+        selTable.innerHTML = '<option value="ALL">Todas las trampas</option>';
+        (client.traps || []).forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = `${t.id} — ${t.name}`;
+          if (t.id === prevT) opt.selected = true;
+          selTable.appendChild(opt);
+        });
+      }
     }
 
     // ==========================================
@@ -1472,12 +1707,75 @@
       if (appState.cloudUrl) pushFullStateToCloud(false);
     }
 
-    function renderTable() {
+    function getRecordIsoDay(r) {
+      if (r.fecha_iso && typeof r.fecha_iso === 'string' && r.fecha_iso.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(r.fecha_iso)) {
+        return r.fecha_iso.slice(0, 10);
+      }
+      const d = parseDateStr(r.fecha, r.fecha_iso);
+      if (!isNaN(d.getTime()) && d.getTime() > 0) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function getTableFilteredRecords() {
       const client = getActiveClient();
+      let list = client.records || [];
+      const trapVal = document.getElementById('filterTableTrap') ? document.getElementById('filterTableTrap').value : 'ALL';
+      const dateFrom = document.getElementById('filterTableDateFrom') ? document.getElementById('filterTableDateFrom').value : '';
+      const dateTo = document.getElementById('filterTableDateTo') ? document.getElementById('filterTableDateTo').value : '';
+      const incVal = document.getElementById('filterTableIncidence') ? document.getElementById('filterTableIncidence').value : 'ALL';
+
+      if (trapVal && trapVal !== 'ALL') {
+        list = list.filter(r => r.trampa_id === trapVal);
+      }
+      if (dateFrom) {
+        list = list.filter(r => {
+          const iso = getRecordIsoDay(r);
+          return !iso || iso >= dateFrom;
+        });
+      }
+      if (dateTo) {
+        list = list.filter(r => {
+          const iso = getRecordIsoDay(r);
+          return !iso || iso <= dateTo;
+        });
+      }
+      if (incVal && incVal !== 'ALL') {
+        list = list.filter(r => {
+          const obsLow = (r.obs || '').toLowerCase();
+          if (incVal === 'FEROMONA') return r.cambio_feromona === true || obsLow.includes('feromona');
+          if (incVal === 'VOLCADA') return r.trampa_volcada === true || obsLow.includes('volcada') || obsLow.includes('caída');
+          if (incVal === 'PIEZA') return r.falta_pieza === true || obsLow.includes('pieza') || obsLow.includes('deterioro');
+          if (incVal === 'REPUESTA') return r.trampa_repuesta === true || obsLow.includes('repuesta');
+          if (incVal === 'CAPTURAS') return (Number(r.total_gen) || 0) > 0;
+          return true;
+        });
+      }
+      return list;
+    }
+
+    function resetTableFilters() {
+      if (document.getElementById('filterTableTrap')) document.getElementById('filterTableTrap').value = 'ALL';
+      if (document.getElementById('filterTableDateFrom')) document.getElementById('filterTableDateFrom').value = '';
+      if (document.getElementById('filterTableDateTo')) document.getElementById('filterTableDateTo').value = '';
+      if (document.getElementById('filterTableIncidence')) document.getElementById('filterTableIncidence').value = 'ALL';
+      renderTable();
+    }
+
+    function renderTable(customList = null) {
       const tbody = document.getElementById('tableBody');
       tbody.innerHTML = '';
+      const filtered = customList || getTableFilteredRecords();
+      const badge = document.getElementById('tableCountBadge');
+      if (badge) badge.textContent = `(${filtered.length} registros)`;
 
-      (client.records || []).slice(0, 200).forEach(r => {
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="padding:18px; color:#64748b; font-style:italic;">No se encontraron registros con los filtros seleccionados.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(r => {
         const tr = document.createElement('tr');
         const editable = canEditRecord(r);
         const canDelete = appState.currentRole === 'ADMIN';
@@ -1497,15 +1795,15 @@
         }
 
         tr.innerHTML = `
-          <td style="font-weight:600; white-space:nowrap;">${escapeHTML(formatShortDate(r.fecha, r.fecha_iso))} ${r.hora ? `<br><span style="font-size:0.7rem; color:#64748b;">${escapeHTML(r.hora)}</span>` : ''}</td>
-          <td><span class="badge badge-t">${escapeHTML(r.trampa_id)}</span></td>
-          <td>${escapeHTML(r.nombre)}</td>
-          <td>${Number(r.machos) || 0}</td>
-          <td>${Number(r.hembras) || 0}</td>
-          <td style="color:var(--warning); font-weight:700;">${Number(r.descabezados) || 0}</td>
-          <td style="font-weight:700;">${Number(r.total_gen) || 0}</td>
-          <td><span class="badge-operario">${escapeHTML(r.operario || r.operario_role || 'Histórico')}</span></td>
-          <td style="text-align:left; font-size:0.75rem; color:#64748b;">${escapeHTML(r.obs || '-')}</td>
+          <td class="col-print-0" style="font-weight:600; white-space:nowrap;">${escapeHTML(formatShortDate(r.fecha, r.fecha_iso))} ${r.hora ? `<br><span style="font-size:0.7rem; color:#64748b;">${escapeHTML(r.hora)}</span>` : ''}</td>
+          <td class="col-print-1"><span class="badge badge-t">${escapeHTML(r.trampa_id)}</span></td>
+          <td class="col-print-2">${escapeHTML(r.nombre)}</td>
+          <td class="col-print-3">${Number(r.machos) || 0}</td>
+          <td class="col-print-4">${Number(r.hembras) || 0}</td>
+          <td class="col-print-5" style="color:var(--warning); font-weight:700;">${Number(r.descabezados) || 0}</td>
+          <td class="col-print-6" style="font-weight:700;">${Number(r.total_gen) || 0}</td>
+          <td class="col-print-7"><span class="badge-operario">${escapeHTML(r.operario || r.operario_role || 'Histórico')}</span></td>
+          <td class="col-print-8" style="text-align:left; font-size:0.75rem; color:#64748b;">${escapeHTML(r.obs || '-')}</td>
           <td class="no-print">${actionHtml}</td>
         `;
         tbody.appendChild(tr);
@@ -1513,12 +1811,44 @@
     }
 
     // ==========================================
-    // KPIS Y GRÁFICOS DINÁMICOS
+    // KPIS, GRÁFICOS DINÁMICOS E INFORME PDF
     // ==========================================
-    function updateKPIs() {
+    function getChartFilteredRecords() {
       const client = getActiveClient();
+      const selected = document.getElementById('filterTrapChart') ? document.getElementById('filterTrapChart').value : 'ALL';
+      const dateFrom = document.getElementById('filterChartDateFrom') ? document.getElementById('filterChartDateFrom').value : '';
+      const dateTo = document.getElementById('filterChartDateTo') ? document.getElementById('filterChartDateTo').value : '';
+
+      let list = client.records || [];
+      if (selected && selected !== 'ALL') {
+        list = list.filter(r => r.trampa_id === selected);
+      }
+      if (dateFrom) {
+        list = list.filter(r => {
+          const iso = getRecordIsoDay(r);
+          return !iso || iso >= dateFrom;
+        });
+      }
+      if (dateTo) {
+        list = list.filter(r => {
+          const iso = getRecordIsoDay(r);
+          return !iso || iso <= dateTo;
+        });
+      }
+      return list;
+    }
+
+    function resetChartFilters() {
+      if (document.getElementById('filterTrapChart')) document.getElementById('filterTrapChart').value = 'ALL';
+      if (document.getElementById('filterChartDateFrom')) document.getElementById('filterChartDateFrom').value = '';
+      if (document.getElementById('filterChartDateTo')) document.getElementById('filterChartDateTo').value = '';
+      updateCharts();
+    }
+
+    function updateKPIs(filteredRecords = null) {
+      const list = filteredRecords || getChartFilteredRecords();
       let m = 0, h = 0, d = 0, tot = 0;
-      (client.records || []).forEach(r => {
+      list.forEach(r => {
         m += Number(r.machos) || 0;
         h += Number(r.hembras) || 0;
         d += Number(r.descabezados) || 0;
@@ -1562,11 +1892,13 @@
     }
 
     function updateCharts() {
+      const filtered = getChartFilteredRecords();
+      updateKPIs(filtered);
       if (!chartEvolInstance || !chartPTDInstance) return;
+
       const client = getActiveClient();
       const selected = document.getElementById('filterTrapChart').value;
-      const records = client.records || [];
-      const filtered = selected === 'ALL' ? records : records.filter(r => r.trampa_id === selected);
+      const ptdMode = document.getElementById('filterPtdMode') ? document.getElementById('filterPtdMode').value : 'BOTH';
 
       const dateMap = {};
       filtered.forEach(r => {
@@ -1588,16 +1920,22 @@
       const dataTotal = sortedDates.map(d => dateMap[d].total);
 
       const numTraps = (client.traps && client.traps.length > 0) ? client.traps.length : 1;
-      const ptdValues = [];
+      const ptdGlobalValues = [];
+      const ptdSexValues = [];
+
       for (let i = 0; i < sortedDates.length; i++) {
         if (i === 0) {
-          ptdValues.push(0);
+          ptdGlobalValues.push(0);
+          ptdSexValues.push(0);
         } else {
           const dCurr = parseDateStr(sortedDates[i], dateMap[sortedDates[i]].fecha_iso);
           const dPrev = parseDateStr(sortedDates[i - 1], dateMap[sortedDates[i - 1]].fecha_iso);
           const diffDays = Math.max(1, Math.round((dCurr - dPrev) / (1000 * 60 * 60 * 24)));
           const divisor = selected === 'ALL' ? (diffDays * numTraps) : diffDays;
-          ptdValues.push(Number((dateMap[sortedDates[i]].total / divisor).toFixed(3)));
+          const totalGlobal = dateMap[sortedDates[i]].total;
+          const totalSex = dateMap[sortedDates[i]].machos + dateMap[sortedDates[i]].hembras;
+          ptdGlobalValues.push(Number((totalGlobal / divisor).toFixed(3)));
+          ptdSexValues.push(Number((totalSex / divisor).toFixed(3)));
         }
       }
 
@@ -1610,11 +1948,90 @@
       ];
       chartEvolInstance.update();
 
+      const ptdDatasets = [];
+      if (ptdMode === 'BOTH' || ptdMode === 'GLOBAL') {
+        ptdDatasets.push({
+          label: selected === 'ALL' ? 'PTD Global Centro (M+H+Desc.)' : `PTD Global ${selected} (M+H+Desc.)`,
+          data: ptdGlobalValues,
+          borderColor: '#8b5cf6',
+          backgroundColor: 'rgba(139,92,246,0.14)',
+          fill: true,
+          tension: 0.2
+        });
+      }
+      if (ptdMode === 'BOTH' || ptdMode === 'SEX') {
+        ptdDatasets.push({
+          label: selected === 'ALL' ? 'PTD Sexado Centro (M+H)' : `PTD Sexado ${selected} (M+H)`,
+          data: ptdSexValues,
+          borderColor: '#0284c7',
+          backgroundColor: 'rgba(2,132,199,0.08)',
+          borderDash: [5, 4],
+          fill: ptdMode === 'SEX',
+          tension: 0.2
+        });
+      }
+
       chartPTDInstance.data.labels = sortedDates;
-      chartPTDInstance.data.datasets = [
-        { label: selected === 'ALL' ? 'PTD Medio del Centro' : `PTD ${selected}`, data: ptdValues, borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.15)', fill: true, tension: 0.2 }
-      ];
+      chartPTDInstance.data.datasets = ptdDatasets;
       chartPTDInstance.update();
+    }
+
+    function togglePrintOptionsPanel() {
+      const p = document.getElementById('printOptionsPanel');
+      if (p) p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function setAllPrintChecks(checked) {
+      const cCharts = document.getElementById('chkPrintCharts');
+      if (cCharts) cCharts.checked = checked;
+      document.querySelectorAll('.chk-print-col').forEach(cb => cb.checked = checked);
+    }
+
+    function prepareAndPrint() {
+      const client = getActiveClient();
+      const trapSel = document.getElementById('filterTrapChart');
+      const trapLabel = trapSel && trapSel.selectedIndex >= 0 ? trapSel.options[trapSel.selectedIndex].text : 'Todo el Centro';
+      const dFrom = document.getElementById('filterChartDateFrom') ? document.getElementById('filterChartDateFrom').value : '';
+      const dTo = document.getElementById('filterChartDateTo') ? document.getElementById('filterChartDateTo').value : '';
+
+      let periodLabel = 'Histórico completo';
+      if (dFrom && dTo) periodLabel = `${formatShortDate('', dFrom)} al ${formatShortDate('', dTo)}`;
+      else if (dFrom) periodLabel = `Desde ${formatShortDate('', dFrom)}`;
+      else if (dTo) periodLabel = `Hasta ${formatShortDate('', dTo)}`;
+
+      const todayStr = new Date().toLocaleDateString('es-ES');
+      const printClientInfo = document.getElementById('printClientInfo');
+      if (printClientInfo) printClientInfo.textContent = `Centro: ${client.name} | Plaga: ${client.pest}`;
+      const printScopeInfo = document.getElementById('printScopeInfo');
+      if (printScopeInfo) printScopeInfo.textContent = `Ámbito: ${trapLabel} | Periodo: ${periodLabel} | Emisión: ${todayStr}`;
+
+      const chartFiltered = getChartFilteredRecords();
+      renderTable(chartFiltered);
+
+      const showCharts = document.getElementById('chkPrintCharts') ? document.getElementById('chkPrintCharts').checked : true;
+      document.body.classList.toggle('print-hide-charts', !showCharts);
+
+      let anyColChecked = false;
+      document.querySelectorAll('.chk-print-col').forEach(cb => {
+        const colIdx = cb.getAttribute('data-col');
+        const isChecked = cb.checked;
+        if (isChecked) anyColChecked = true;
+        document.body.classList.toggle(`print-hide-col-${colIdx}`, !isChecked);
+      });
+      document.body.classList.toggle('print-hide-table', !anyColChecked);
+
+      const origTitle = document.title;
+      document.title = ' ';
+
+      const cleanupPrint = () => {
+        document.title = origTitle;
+        document.body.classList.remove('print-hide-charts', 'print-hide-table');
+        for (let i = 0; i <= 8; i++) document.body.classList.remove(`print-hide-col-${i}`);
+        renderTable();
+      };
+
+      window.addEventListener('afterprint', cleanupPrint, { once: true });
+      setTimeout(() => window.print(), 120);
     }
 
     // ==========================================
@@ -1944,8 +2361,9 @@
     // ==========================================
     function exportToCSV() {
       const client = getActiveClient();
+      const filteredRecords = getTableFilteredRecords();
       let csv = "Fecha,Hora,ID Trampa,Nombre,Machos,Hembras,Descabezados,Total Sexados,Total General,Operario,Observaciones\n";
-      (client.records || []).forEach(r => {
+      filteredRecords.forEach(r => {
         csv += `"${formatShortDate(r.fecha, r.fecha_iso)}","${r.hora || ''}","${r.trampa_id}","${r.nombre}",${r.machos},${r.hembras},${r.descabezados},${r.total_sex},${r.total_gen},"${(r.operario || '').replace(/"/g, '""')}","${(r.obs || '').replace(/"/g, '""')}"\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2119,7 +2537,10 @@
             appState.clients = json.data.clients;
           }
           if (Array.isArray(json.data.users) && json.data.users.length > 0) {
-            appState.users = json.data.users;
+            appState.users = json.data.users.map(cloudU => {
+              const localU = appState.users.find(x => x.id === cloudU.id);
+              return (localU && !cloudU.pin) ? Object.assign({}, cloudU, { pin: localU.pin }) : cloudU;
+            });
           }
           if (!appState.clients.some(c => c.id === appState.activeClientId)) {
             appState.activeClientId = appState.clients[0].id;

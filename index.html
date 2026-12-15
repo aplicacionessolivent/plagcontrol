@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1e3a8a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,14 +28,14 @@
       --purple: #8b5cf6;
       --radius: 12px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding-bottom: 75px; min-height: 100vh; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); min-height: 100vh; font-size: 16px; }
 
     /* HEADER */
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: white;
-      padding: 14px 18px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -45,8 +45,8 @@
       align-items: center;
       gap: 8px;
     }
-    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-title { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-title { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .client-badge {
       background: rgba(255,255,255,0.15);
       border: 1px solid rgba(255,255,255,0.25);
@@ -60,17 +60,18 @@
       text-overflow: ellipsis;
     }
     .role-badge {
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 5px;
       white-space: nowrap;
+      min-height: 36px;
     }
     .role-admin { background: #fee2e2; color: #991b1b; }
     .role-tecnico { background: #fef3c7; color: #92400e; }
@@ -80,20 +81,21 @@
     /* BARRA SELECTORA DE CENTRO / CLIENTE */
     .client-bar {
       background: #ffffff;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.02);
     }
     .client-bar label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; white-space: nowrap; }
     .client-bar select {
       flex: 1;
-      padding: 7px 12px;
-      border-radius: 8px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
       border: 1.5px solid var(--border);
-      font-size: 0.9rem;
+      font-size: 16px;
       font-weight: 600;
       color: var(--primary);
       background: #f8fafc;
@@ -116,7 +118,7 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .card-title {
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--primary);
       margin-bottom: 12px;
@@ -128,35 +130,36 @@
     }
 
     /* KPIS */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .kpi-card { background: white; padding: 14px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
-    .kpi-card span { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
-    .kpi-card h3 { font-size: 1.45rem; color: var(--primary); margin-top: 3px; font-weight: 800; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: white; padding: 14px 10px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
+    .kpi-card span { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-card h3 { font-size: 1.55rem; color: var(--primary); margin-top: 4px; font-weight: 800; }
 
     /* LISTA DE TRAMPAS */
     .trap-item {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 13px 15px;
+      gap: 10px;
+      padding: 15px;
       background: white;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 10px;
+      border-radius: 12px;
+      margin-bottom: 12px;
       border-left: 5px solid var(--primary-light);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
     }
-    .trap-header { display: flex; justify-content: space-between; align-items: center; }
-    .trap-id { font-weight: 800; font-size: 1.05rem; color: var(--primary); }
-    .trap-name { font-size: 0.92rem; font-weight: 600; color: #1e293b; margin-left: 6px; }
-    .btn-group { display: flex; gap: 8px; margin-top: 3px; }
+    .trap-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .trap-id { font-weight: 800; font-size: 1.12rem; color: var(--primary); }
+    .trap-name { font-size: 1rem; font-weight: 700; color: #1e293b; margin-left: 6px; }
+    .btn-group { display: flex; gap: 10px; margin-top: 4px; }
 
     /* BADGES */
-    .badge { padding: 3px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+    .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; }
     .badge-t { background: #e0e7ff; color: #3730a3; }
-    .badge-phero-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 3px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
-    .badge-phero-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 3px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
-    .badge-phero-alert { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 3px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
-    .badge-operario { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
+    .badge-phero-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 4px 9px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .badge-phero-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 4px 9px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .badge-phero-alert { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 4px 9px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .badge-operario { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; }
 
     /* BOTONES */
     .btn {
@@ -164,9 +167,10 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: 10px;
+      font-size: 0.9rem;
       font-weight: 600;
       border: none;
       cursor: pointer;
@@ -175,39 +179,128 @@
     }
     .btn:active { transform: scale(0.98); }
     .btn-maps { background: #fee2e2; color: #b91c1c; }
-    .btn-count { background: #dbeafe; color: var(--primary); flex: 1; }
+    .btn-count { background: #dbeafe; color: var(--primary); flex: 1; font-weight: 700; }
     .btn-primary { background: var(--primary); color: white; }
     .btn-primary:hover { background: #1d4ed8; }
     .btn-danger { background: #ef4444; color: white; }
     .btn-secondary { background: #f1f5f9; color: #334155; }
     .btn-success { background: #10b981; color: white; }
 
-    /* FORMULARIOS */
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #475569; }
+    /* FORMULARIOS Y CONTADORES CON BOTONES +/- */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #475569; }
     .form-control {
       width: 100%;
-      padding: 9px 12px;
+      min-height: 46px;
+      padding: 10px 12px;
       border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
+      border-radius: 10px;
+      font-size: 16px;
       color: var(--text);
       background: #f8fafc;
       outline: none;
     }
     .form-control:focus { border-color: var(--primary-light); background: white; }
-    .counter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    .counter-box { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
-    .counter-box label { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px; }
-    .counter-box input { width: 100%; font-size: 1.35rem; font-weight: 700; text-align: center; border: none; background: transparent; color: var(--primary); }
+    textarea.form-control { min-height: 76px; }
+
+    .counter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .counter-box { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .counter-box label { font-size: 0.74rem; font-weight: 800; color: #475569; text-transform: uppercase; display: block; margin-bottom: 6px; }
+    .stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .btn-step {
+      width: 40px;
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: var(--primary);
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .btn-step:active { background: #e2e8f0; transform: scale(0.95); }
+    .counter-box input {
+      width: 100%;
+      min-width: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      text-align: center;
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      padding: 4px 0;
+    }
+
+    /* CHECKBOXES DE INCIDENCIA EN CAMPO */
+    .incidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .incidence-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      min-height: 46px;
+    }
+    .incidence-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; }
 
     /* TABLA */
-    .table-responsive { overflow-x: auto; max-height: 480px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th { background: #f8fafc; padding: 10px 8px; text-align: center; font-weight: 700; color: #475569; border-bottom: 2px solid var(--border); position: sticky; top: 0; }
-    td { padding: 9px 8px; text-align: center; border-bottom: 1px solid var(--border); }
+    .table-responsive { overflow-x: auto; max-height: 520px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { background: #f8fafc; padding: 10px 8px; text-align: center; font-weight: 700; color: #475569; border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 2; }
+    td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); }
     tr:nth-child(even) { background-color: #fcfcfd; }
-    .chart-container { position: relative; height: 280px; width: 100%; margin-top: 8px; }
+    .mobile-card-label { display: none; }
+    .chart-container { position: relative; height: 290px; width: 100%; margin-top: 8px; }
+
+    /* FILTROS COLAPSABLES EN MÓVIL */
+    .filter-toggle-mobile {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1.5px solid #bfdbfe;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .filter-field { display: flex; align-items: center; gap: 6px; }
+    .filter-bar label { font-size: 0.76rem; font-weight: 700; color: #475569; text-transform: uppercase; white-space: nowrap; }
+    .filter-bar select, .filter-bar input[type="date"] {
+      min-height: 42px;
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+      background: white;
+      color: var(--text);
+    }
 
     /* NAVEGACIÓN INFERIOR */
     nav.bottom-nav {
@@ -215,14 +308,15 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 60px;
+      height: calc(66px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       background: white;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
       align-items: center;
       z-index: 100;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
     }
     .nav-btn {
       flex: 1;
@@ -234,12 +328,13 @@
       border: none;
       background: none;
       color: var(--text-muted);
-      font-size: 0.72rem;
+      font-size: 0.76rem;
+      font-weight: 500;
       cursor: pointer;
-      gap: 3px;
+      gap: 4px;
     }
-    .nav-btn.active { color: var(--primary); font-weight: 700; }
-    .nav-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+    .nav-btn.active { color: var(--primary); font-weight: 800; }
+    .nav-btn svg { width: 24px; height: 24px; stroke-width: 2; }
 
     /* MODAL */
     .modal {
@@ -250,7 +345,7 @@
       z-index: 1000;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
       backdrop-filter: blur(2px);
     }
     .modal.open { display: flex; }
@@ -260,7 +355,7 @@
       max-width: 520px;
       border-radius: 16px;
       padding: 20px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25);
     }
@@ -272,12 +367,92 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
     }
-    .modal-header h3 { font-size: 1.05rem; color: var(--primary); }
-    .btn-close { background: none; border: none; font-size: 1.6rem; color: #94a3b8; cursor: pointer; }
+    .modal-header h3 { font-size: 1.08rem; color: var(--primary); }
+    .btn-close { background: none; border: none; font-size: 1.8rem; color: #94a3b8; cursor: pointer; min-width: 40px; min-height: 40px; }
+
+    /* ======================================================= */
+    /* ADAPTACIÓN RESPONSIVE MOBILE-FIRST (PANTALLAS <= 768PX) */
+    /* ======================================================= */
+    @media (max-width: 768px) {
+      header { padding: 10px 12px; gap: 6px; }
+      .brand-title { font-size: 0.98rem; }
+      .client-badge { display: none; }
+      #cloudSyncHeaderText { display: none; }
+      #cloudSyncHeaderBtn { padding: 6px 10px !important; font-size: 0.9rem !important; min-height: 38px; }
+      .role-badge { padding: 6px 8px; font-size: 0.72rem; }
+      .header-logout-text { display: none; }
+
+      .client-bar { padding: 8px 12px; }
+      .container { padding: 10px; }
+      .card { padding: 14px 12px; }
+
+      /* Botones de ruta de trampas más grandes */
+      .trap-item { padding: 14px; }
+      .btn-group { flex-direction: row; }
+      .btn-maps { flex: 0.85; min-height: 50px; font-size: 0.9rem; }
+      .btn-count { flex: 1.15; min-height: 50px; font-size: 0.95rem; }
+
+      /* Filtros colapsables en móvil */
+      .filter-toggle-mobile { display: flex; }
+      .filter-bar.mobile-collapsed { display: none; }
+      .filter-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .filter-field { flex-direction: column; align-items: stretch; gap: 4px; width: 100%; }
+      .filter-bar select, .filter-bar input[type="date"] { width: 100%; }
+      .filter-actions-right { margin-left: 0 !important; width: 100%; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+      /* KPIs en cuadrícula 2x2 cómoda */
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .kpi-card h3 { font-size: 1.65rem; }
+
+      /* Gráficas más altas para acomodar leyenda inferior */
+      .chart-container { height: 320px; }
+
+      /* Modal de conteo a pantalla casi completa en móvil */
+      .modal { padding: 6px; align-items: flex-end; }
+      .modal-content { border-radius: 18px 18px 12px 12px; padding: 18px 14px; max-height: 94vh; }
+      .counter-grid { grid-template-columns: 1fr; gap: 8px; }
+      .counter-box { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; text-align: left; }
+      .counter-box label { margin-bottom: 0; font-size: 0.86rem; flex: 1; }
+      .stepper-row { width: 165px; }
+      .btn-step { width: 48px; height: 48px; font-size: 1.5rem; }
+      .incidence-grid { grid-template-columns: 1fr; }
+
+      /* CONVERSIÓN DE TABLA DE REGISTROS BD EN TARJETAS APILADAS */
+      #tab-datos .table-responsive { max-height: none; overflow-x: visible; }
+      #recordsTable thead { display: none; }
+      #recordsTable, #recordsTable tbody, #recordsTable tr, #recordsTable td { display: block; width: 100%; }
+      #recordsTable tr {
+        background: #ffffff;
+        border: 1.5px solid var(--border);
+        border-left: 5px solid var(--primary);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      }
+      #recordsTable td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: right;
+        padding: 6px 2px;
+        border-bottom: 1px dashed #e2e8f0;
+        font-size: 0.9rem;
+      }
+      #recordsTable td:last-child { border-bottom: none; padding-top: 10px; justify-content: flex-end; }
+      .mobile-card-label {
+        display: inline-block;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #64748b;
+        text-align: left;
+      }
+    }
 
     /* INFORME IMPRIMIBLE */
     @media print {
-      header, .client-bar, nav.bottom-nav, .btn, .no-print, .filter-bar, #loginOverlay, #pinPromptModal, #printOptionsPanel { display: none !important; }
+      header, .client-bar, nav.bottom-nav, .btn, .no-print, .filter-bar, .filter-toggle-mobile, #loginOverlay, #pinPromptModal, #printOptionsPanel { display: none !important; }
       body { padding: 0 !important; margin: 0 !important; background: white !important; font-size: 9pt !important; color: #0f172a !important; }
       .container { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
       .card { border: none !important; box-shadow: none !important; margin-bottom: 26px !important; padding: 0 !important; background: transparent !important; page-break-inside: avoid !important; }
@@ -290,9 +465,12 @@
       .table-responsive { max-height: none !important; overflow: visible !important; }
       #tab-datos { margin-top: 28px !important; page-break-before: auto !important; }
       #tab-datos .card { page-break-inside: auto !important; }
-      table { width: 100% !important; font-size: 8.2pt !important; }
-      thead { display: table-header-group !important; }
-      tr { page-break-inside: avoid !important; }
+      #recordsTable { display: table !important; width: 100% !important; font-size: 8.2pt !important; }
+      #recordsTable thead { display: table-header-group !important; }
+      #recordsTable tbody { display: table-row-group !important; }
+      #recordsTable tr { display: table-row !important; border: none !important; box-shadow: none !important; page-break-inside: avoid !important; }
+      #recordsTable td { display: table-cell !important; text-align: center !important; border-bottom: 1px solid #e2e8f0 !important; padding: 6px !important; }
+      .mobile-card-label { display: none !important; }
       body.print-hide-charts #chartCardEvolucion,
       body.print-hide-charts #chartCardPTD { display: none !important; }
       body.print-hide-table #tab-datos { display: none !important; }
@@ -307,42 +485,22 @@
       body.print-hide-col-8 .col-print-8 { display: none !important; }
     }
     .print-header { display: none; }
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .filter-bar label { font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase; }
-    .filter-bar select, .filter-bar input[type="date"] {
-      padding: 5px 8px;
-      border: 1.5px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.82rem;
-      background: white;
-      color: var(--text);
-    }
   </style>
 </head>
 <body>
 
   <!-- PANTALLA DE ACCESO INICIAL / BLOQUEO POR CONTRASEÑA (HASTA 32 CARACTERES) -->
   <div id="loginOverlay" style="position:fixed; top:0; left:0; right:0; bottom:0; background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:white; width:100%; max-width:420px; border-radius:18px; padding:28px 24px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); text-align:center;">
+    <div style="background:white; width:100%; max-width:420px; border-radius:18px; padding:26px 20px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); text-align:center;">
       <div style="font-size:2.5rem; margin-bottom:6px;">🪲</div>
       <h2 style="color:#1e3a8a; font-size:1.35rem; font-weight:800; margin-bottom:4px;">PlagControl Pro</h2>
-      <p style="color:#64748b; font-size:0.82rem; margin-bottom:20px;">Control y Vigilancia de Plagas</p>
+      <p style="color:#64748b; font-size:0.85rem; margin-bottom:20px;">Control y Vigilancia de Plagas</p>
 
       <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:16px; text-align:left;">
-        <label style="display:block; font-size:0.75rem; font-weight:700; color:#475569; margin-bottom:6px; text-transform:uppercase;">
+        <label style="display:block; font-size:0.78rem; font-weight:700; color:#475569; margin-bottom:6px; text-transform:uppercase;">
           👤 Selecciona Usuario:
         </label>
-        <select id="loginUserSelect" class="form-control" style="font-weight:700; font-size:0.95rem;">
+        <select id="loginUserSelect" class="form-control" style="font-weight:700; font-size:16px;">
           <option value="u1">Administrador Principal (ADMIN)</option>
           <option value="u2">Carlos Ruiz (TÉCNICO)</option>
           <option value="u3">Técnico Medio Ambiente Alaquàs (CLIENTE)</option>
@@ -351,26 +509,26 @@
       </div>
 
       <div style="text-align:left; margin-bottom:18px;">
-        <label style="display:block; font-size:0.75rem; font-weight:700; color:#475569; margin-bottom:6px; text-transform:uppercase;">
+        <label style="display:block; font-size:0.78rem; font-weight:700; color:#475569; margin-bottom:6px; text-transform:uppercase;">
           🔑 Contraseña / PIN de Seguridad:
         </label>
         <div style="position:relative;">
-          <input type="password" id="loginPinInput" class="form-control" placeholder="Introduce tu clave" maxlength="32" autocomplete="current-password" style="font-size:1.15rem; letter-spacing:2px; text-align:center; padding:10px 38px;" onkeydown="if(event.key==='Enter') executeLogin()">
-          <button type="button" onclick="togglePasswordVisibility('loginPinInput', this)" title="Mostrar/Ocultar clave" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1rem; color:#64748b;">👁️</button>
+          <input type="password" id="loginPinInput" class="form-control" placeholder="Introduce tu clave" maxlength="32" autocomplete="current-password" style="font-size:1.15rem; letter-spacing:2px; text-align:center; padding:10px 44px;" onkeydown="if(event.key==='Enter') executeLogin()">
+          <button type="button" onclick="togglePasswordVisibility('loginPinInput', this)" title="Mostrar/Ocultar clave" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.15rem; color:#64748b; min-width:36px; min-height:36px;">👁️</button>
         </div>
-        <div id="loginErrorMsg" style="color:#dc2626; font-size:0.8rem; font-weight:700; margin-top:8px; display:none; text-align:center;">
+        <div id="loginErrorMsg" style="color:#dc2626; font-size:0.84rem; font-weight:700; margin-top:8px; display:none; text-align:center;">
           ❌ Contraseña o PIN incorrecto. Inténtalo de nuevo.
         </div>
       </div>
 
-      <button class="btn btn-primary" onclick="executeLogin()" style="width:100%; padding:12px; font-size:1rem; border-radius:10px; font-weight:700;">
+      <button class="btn btn-primary" onclick="executeLogin()" style="width:100%; min-height:50px; font-size:1.05rem; border-radius:12px; font-weight:700;">
         🔓 Entrar al Sistema
       </button>
 
-      <div style="margin-top:14px; font-size:0.75rem; color:#94a3b8;">
+      <div style="margin-top:14px; font-size:0.76rem; color:#94a3b8;">
         Acceso restringido y auditado • Claves de hasta 32 caracteres
       </div>
-      <div style="margin-top:8px; font-size:0.75rem; color:#64748b;">
+      <div style="margin-top:10px; font-size:0.8rem; color:#64748b;">
         <span onclick="resetSystemMemory()" style="cursor:pointer; text-decoration:underline; color:#3b82f6;">🔄 ¿No carga tu usuario? Sincronizar y restablecer</span>
       </div>
     </div>
@@ -382,15 +540,15 @@
       <span class="brand-title">🪲 PlagControl Pro</span>
       <span class="client-badge" id="headerClientBadge">Ayto. Alaquàs</span>
     </div>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <button id="cloudSyncHeaderBtn" class="btn" onclick="manualCloudSync()" title="Sincronizar con Google Sheets" style="padding:5px 9px; font-size:0.72rem; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.3); color:white; border-radius:8px; display:inline-flex;">
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button id="cloudSyncHeaderBtn" class="btn" onclick="manualCloudSync()" title="Sincronizar con Google Sheets" style="padding:5px 9px; min-height:36px; font-size:0.74rem; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.3); color:white; border-radius:8px; display:inline-flex;">
         <span id="cloudSyncHeaderIcon">☁️</span> <span id="cloudSyncHeaderText">Nube</span>
       </button>
       <div id="roleBadgeContainer" class="role-badge role-admin" onclick="openRoleModal()" title="Cambiar de usuario">
         <span id="roleBadgeText">👑 ADMIN</span> ▾
       </div>
-      <button class="btn" onclick="logoutUser()" title="Cerrar sesión / Bloquear" style="padding:5px 9px; font-size:0.75rem; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); color:white; border-radius:8px;">
-        🔒 Salir
+      <button class="btn" onclick="logoutUser()" title="Cerrar sesión / Bloquear" style="padding:5px 9px; min-height:36px; font-size:0.78rem; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); color:white; border-radius:8px;">
+        🔒 <span class="header-logout-text">Salir</span>
       </button>
     </div>
   </header>
@@ -417,18 +575,18 @@
       <div class="card" id="operarioNoticeCard" style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #bfdbfe;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
           <div>
-            <h3 style="font-size:0.95rem; color:#1e40af; margin-bottom:3px;">🧭 Inspección de Campo</h3>
-            <p style="font-size:0.8rem; color:#3b82f6;">
+            <h3 style="font-size:1rem; color:#1e40af; margin-bottom:4px;">🧭 Inspección de Campo</h3>
+            <p style="font-size:0.84rem; color:#1d4ed8; line-height:1.35;">
               Pulsa <strong>"Google Maps"</strong> para navegar al punto o <strong>"Anotar Conteo"</strong> al revisar cada trampa.
             </p>
           </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div style="background:white; border:1px solid #bfdbfe; border-radius:8px; padding:4px 8px; display:flex; align-items:center; gap:6px; font-size:0.75rem;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; width:100%; justify-content:space-between;">
+            <div style="background:white; border:1px solid #bfdbfe; border-radius:10px; padding:6px 10px; display:flex; align-items:center; gap:6px; font-size:0.8rem;">
               <span style="font-weight:700; color:#1e40af;">🧪 Alerta Feromona:</span>
-              <input type="number" id="inputPheromoneDays" min="15" max="365" step="5" value="90" onchange="updatePheromoneThreshold(this.value)" style="width:58px; text-align:center; padding:3px 4px; border:1.5px solid #93c5fd; border-radius:6px; font-weight:800; color:#1e40af; font-size:0.82rem;">
+              <input type="number" id="inputPheromoneDays" min="15" max="365" step="5" value="90" onchange="updatePheromoneThreshold(this.value)" style="width:62px; min-height:34px; text-align:center; padding:3px 4px; border:1.5px solid #93c5fd; border-radius:6px; font-weight:800; color:#1e40af; font-size:16px;">
               <span style="color:#64748b; font-weight:600;">días</span>
             </div>
-            <button class="btn btn-primary" id="btnAdminAddTrap" style="display:none; padding:6px 12px; font-size:0.8rem;" onclick="openTrapModal()">
+            <button class="btn btn-primary" id="btnAdminAddTrap" style="display:none; padding:8px 14px; font-size:0.85rem;" onclick="openTrapModal()">
               ➕ Nueva Trampa
             </button>
           </div>
@@ -441,48 +599,53 @@
     <!-- TAB 2: ANÁLISIS, GRÁFICOS Y CLIENTE        -->
     <!-- ========================================== -->
     <div id="tab-analisis" class="tab-content">
-      <div class="filter-bar no-print">
-        <div style="display:flex; align-items:center; gap:5px;">
+      <button type="button" class="filter-toggle-mobile no-print" onclick="toggleMobileFilterBar('chartFilterBar', this)">
+        <span>🔍 Filtrar gráficas y exportar PDF</span>
+        <span>▾</span>
+      </button>
+
+      <div id="chartFilterBar" class="filter-bar mobile-collapsed no-print">
+        <div class="filter-field">
           <label>📍 Trampa:</label>
           <select id="filterTrapChart" onchange="updateCharts()">
             <option value="ALL">Todo el Centro</option>
           </select>
         </div>
-        <div style="display:flex; align-items:center; gap:5px;">
+        <div class="filter-field">
           <label>📅 Desde:</label>
           <input type="date" id="filterChartDateFrom" onchange="updateCharts()">
         </div>
-        <div style="display:flex; align-items:center; gap:5px;">
+        <div class="filter-field">
           <label>Hasta:</label>
           <input type="date" id="filterChartDateTo" onchange="updateCharts()">
         </div>
-        <button class="btn btn-secondary" onclick="resetChartFilters()" style="padding:5px 9px; font-size:0.78rem;">🔄 Limpiar</button>
-        <div style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-secondary" onclick="togglePrintOptionsPanel()" style="padding:5px 10px; font-size:0.78rem;">⚙️ Configurar PDF</button>
-          <button class="btn btn-primary" onclick="prepareAndPrint()" style="padding:5px 11px; font-size:0.8rem;">🖨️ Informe PDF</button>
+        <button class="btn btn-secondary" onclick="resetChartFilters()" style="padding:8px 12px; font-size:0.85rem;">🔄 Limpiar</button>
+        <div class="filter-actions-right" style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="togglePrintOptionsPanel()" style="padding:8px 12px; font-size:0.85rem;">⚙️ Configurar PDF</button>
+          <button class="btn btn-primary" onclick="prepareAndPrint()" style="padding:8px 14px; font-size:0.85rem;">🖨️ Informe PDF</button>
         </div>
       </div>
 
       <!-- PANEL PERSONALIZACIÓN DE INFORME PDF -->
       <div id="printOptionsPanel" class="card no-print" style="display:none; background:#f8fafc; border:1.5px solid #bfdbfe;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-          <strong style="font-size:0.84rem; color:#1e3a8a;">📑 Elementos y columnas a incluir en el Informe PDF:</strong>
-          <div style="font-size:0.75rem; display:flex; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:0.88rem; color:#1e3a8a;">📑 Elementos y columnas a incluir en el Informe PDF:</strong>
+          <div style="font-size:0.82rem; display:flex; gap:12px;">
             <span onclick="setAllPrintChecks(true)" style="cursor:pointer; color:#2563eb; text-decoration:underline; font-weight:600;">Marcar todo</span>
             <span onclick="setAllPrintChecks(false)" style="cursor:pointer; color:#64748b; text-decoration:underline;">Desmarcar todo</span>
           </div>
         </div>
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap:6px; font-size:0.78rem;">
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#1e3a8a;"><input type="checkbox" id="chkPrintCharts" checked> 📊 Gráficas</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="0" checked> Fecha / Hora</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="1" checked> Trampa</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="2" checked> Ubicación</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="3" checked> Machos (M)</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="4" checked> Hembras (H)</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="5" checked> Descabezados</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="6" checked> Tot. General</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="7"> Operario</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="8" checked> Observaciones</label>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; font-size:0.84rem;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:#1e3a8a; min-height:32px;"><input type="checkbox" id="chkPrintCharts" checked style="width:18px; height:18px;"> 📊 Gráficas</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; min-height:32px;"><input type="checkbox" class="chk-print-col" data-col="0" checked style="width:18px; height:18px;"> Fecha / Hora</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; min-height:32px;"><input type="checkbox" class="chk-print-col" data-col="1" checked style="width:18px; height:18px;"> Trampa</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; min-height:32px;"><input type="checkbox" class="chk-print-col" data-col="2" checked style="width:18px; height:18px;"> Ubicación</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; min-height:32px;"><input type="checkbox" class="chk-print-col" data-col="3" checked style="width:18px; height:18px;"> Machos (M)</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; min-height:32px;"><input type="checkbox" class="chk-print-col" data-col="4" checked style="width:18px; height:18px;"> Hembras (H)</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; min-height:32px;"><input type="checkbox" class="chk-print-col" data-col="5" checked style="width:18px; height:18px;"> Descabezados</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; min-height:32px;"><input type="checkbox" class="chk-print-col" data-col="6" checked style="width:18px; height:18px;"> Tot. General</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; min-height:32px;"><input type="checkbox" class="chk-print-col" data-col="7" style="width:18px; height:18px;"> Operario</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; min-height:32px;"><input type="checkbox" class="chk-print-col" data-col="8" checked style="width:18px; height:18px;"> Observaciones</label>
         </div>
       </div>
 
@@ -517,7 +680,7 @@
       <div class="card" id="chartCardPTD">
         <div class="card-title">
           <span>Presión de Plaga — Índice PTD (Capturas / Día)</span>
-          <select id="filterPtdMode" class="form-control no-print" style="width:auto; padding:4px 8px; font-size:0.8rem;" onchange="updateCharts()">
+          <select id="filterPtdMode" class="form-control no-print" style="width:auto; min-height:40px; padding:6px 10px; font-size:16px;" onchange="updateCharts()">
             <option value="BOTH">Ambas Curvas (Global y Sexado)</option>
             <option value="SEX">Solo Sexado (M + H)</option>
             <option value="GLOBAL">Solo Global (M + H + Desc.)</option>
@@ -535,30 +698,35 @@
     <div id="tab-datos" class="tab-content">
       <div class="card">
         <div class="card-title">
-          <span>Registros de Inspección <span id="tableCountBadge" style="font-size:0.78rem; color:#64748b; font-weight:600;"></span></span>
+          <span>Registros de Inspección <span id="tableCountBadge" style="font-size:0.82rem; color:#64748b; font-weight:600;"></span></span>
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-success no-print" onclick="exportToCSV()" style="padding:6px 12px; font-size:0.82rem;">
-              📥 Exportar CSV Filtrado
+            <button class="btn btn-success no-print" onclick="exportToCSV()" style="padding:8px 14px; font-size:0.85rem;">
+              📥 Exportar CSV
             </button>
           </div>
         </div>
 
-        <div class="filter-bar no-print">
-          <div style="display:flex; align-items:center; gap:5px;">
+        <button type="button" class="filter-toggle-mobile no-print" onclick="toggleMobileFilterBar('tableFilterBar', this)">
+          <span>🔍 Filtrar por trampa, fecha o incidencia</span>
+          <span>▾</span>
+        </button>
+
+        <div id="tableFilterBar" class="filter-bar mobile-collapsed no-print">
+          <div class="filter-field">
             <label>📍 Trampa:</label>
             <select id="filterTableTrap" onchange="renderTable()">
               <option value="ALL">Todas las trampas</option>
             </select>
           </div>
-          <div style="display:flex; align-items:center; gap:5px;">
+          <div class="filter-field">
             <label>📅 Desde:</label>
             <input type="date" id="filterTableDateFrom" onchange="renderTable()">
           </div>
-          <div style="display:flex; align-items:center; gap:5px;">
+          <div class="filter-field">
             <label>Hasta:</label>
             <input type="date" id="filterTableDateTo" onchange="renderTable()">
           </div>
-          <div style="display:flex; align-items:center; gap:5px;">
+          <div class="filter-field">
             <label>⚡ Incidencia:</label>
             <select id="filterTableIncidence" onchange="renderTable()">
               <option value="ALL">Todas</option>
@@ -569,11 +737,11 @@
               <option value="CAPTURAS">🪲 Con capturas (&gt; 0)</option>
             </select>
           </div>
-          <button class="btn btn-secondary" onclick="resetTableFilters()" style="padding:5px 9px; font-size:0.78rem;">🔄 Limpiar</button>
+          <button class="btn btn-secondary" onclick="resetTableFilters()" style="padding:8px 12px; font-size:0.85rem;">🔄 Limpiar filtros</button>
         </div>
 
         <div class="table-responsive">
-          <table>
+          <table id="recordsTable">
             <thead>
               <tr>
                 <th class="col-print-0">Fecha / Hora</th>
@@ -602,7 +770,7 @@
       <div class="card">
         <div class="card-title">
           <span>🏢 Gestión de Centros de Control (Clientes)</span>
-          <button class="btn btn-primary" onclick="openClientModal()" style="padding:6px 12px; font-size:0.8rem;">
+          <button class="btn btn-primary" onclick="openClientModal()" style="padding:8px 14px; font-size:0.85rem;">
             ➕ Nuevo Centro
           </button>
         </div>
@@ -613,14 +781,14 @@
       <div class="card">
         <div class="card-title">
           <span>👥 Gestión de Usuarios y Contraseñas (Hasta 32 caracteres)</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-secondary" id="btnToggleShowPins" onclick="toggleShowUserPins()" style="padding:6px 10px; font-size:0.78rem;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="btnToggleShowPins" onclick="toggleShowUserPins()" style="padding:8px 12px; font-size:0.82rem;">
               👁️ Ver Claves
             </button>
-            <button class="btn btn-secondary" onclick="exportCredentialsVault()" style="padding:6px 10px; font-size:0.78rem; background:#fef3c7; color:#92400e; border:1px solid #fde68a;">
+            <button class="btn btn-secondary" onclick="exportCredentialsVault()" style="padding:8px 12px; font-size:0.82rem; background:#fef3c7; color:#92400e; border:1px solid #fde68a;">
               🔑 Exportar Claves (.txt)
             </button>
-            <button class="btn btn-primary" onclick="openUserModal()" style="padding:6px 12px; font-size:0.8rem;">
+            <button class="btn btn-primary" onclick="openUserModal()" style="padding:8px 14px; font-size:0.85rem;">
               ➕ Añadir Usuario
             </button>
           </div>
@@ -645,15 +813,15 @@
       <div class="card" style="border-left: 5px solid #0284c7;">
         <div class="card-title">
           <span>☁️ Sincronización en la Nube y Seguridad (Google Sheets)</span>
-          <span id="cloudAdminStatusBadge" style="font-size:0.75rem; background:#dcfce7; color:#166534; padding:3px 8px; border-radius:6px; font-weight:700;">CONECTADO</span>
+          <span id="cloudAdminStatusBadge" style="font-size:0.76rem; background:#dcfce7; color:#166534; padding:4px 9px; border-radius:6px; font-weight:700;">CONECTADO</span>
         </div>
-        <p style="font-size:0.82rem; color:#64748b; margin-bottom:12px; line-height:1.4;">
+        <p style="font-size:0.85rem; color:#64748b; margin-bottom:12px; line-height:1.4;">
           Tu aplicación está conectada a tu servidor de Google Apps Script. Si activas un <strong>Token Secreto</strong> en Apps Script, introdúcelo abajo para blindar las comunicaciones.
         </p>
 
         <div class="form-group" style="margin-bottom:10px;">
           <label>🔗 URL del Conector Google Apps Script:</label>
-          <input type="url" id="cloudScriptUrlInput" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" style="font-family:monospace; font-size:0.8rem;">
+          <input type="url" id="cloudScriptUrlInput" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" style="font-family:monospace; font-size:14px;">
         </div>
 
         <div class="form-group" style="margin-bottom:12px;">
@@ -661,18 +829,18 @@
           <input type="password" id="cloudApiTokenInput" class="form-control" maxlength="64" placeholder="Dejar en blanco si aún no has añadido token en Apps Script">
         </div>
 
-        <div id="cloudQueueNotice" style="display:none; background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:8px 12px; border-radius:8px; font-size:0.78rem; font-weight:600; margin-bottom:12px;">
+        <div id="cloudQueueNotice" style="display:none; background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:10px 12px; border-radius:8px; font-size:0.84rem; font-weight:600; margin-bottom:12px;">
           ⏳ Tienes <span id="cloudQueueCount">0</span> conteo(s) guardados sin cobertura pendientes de subir a la nube.
         </div>
 
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
-          <button class="btn btn-primary" onclick="saveCloudUrlAndTest()" style="padding:9px; font-size:0.82rem;">
+          <button class="btn btn-primary" onclick="saveCloudUrlAndTest()">
             💾 Guardar Configuración
           </button>
-          <button class="btn btn-primary" onclick="pushFullStateToCloud(true)" style="padding:9px; font-size:0.82rem; background:#0284c7;">
+          <button class="btn btn-primary" onclick="pushFullStateToCloud(true)" style="background:#0284c7;">
             ⬆️ Subir Todo a Google Sheets
           </button>
-          <button class="btn btn-success" onclick="pullFullStateFromCloud(true)" style="padding:9px; font-size:0.82rem;">
+          <button class="btn btn-success" onclick="pullFullStateFromCloud(true)">
             ⬇️ Descargar de la Nube
           </button>
         </div>
@@ -683,7 +851,7 @@
         <div class="card-title">
           <span>💾 Copia de Seguridad Local (JSON y Credenciales)</span>
         </div>
-        <p style="font-size:0.8rem; color:#64748b; margin-bottom:10px;">
+        <p style="font-size:0.84rem; color:#64748b; margin-bottom:10px;">
           El archivo JSON incluye todos tus centros, trampas, registros, usuarios y contraseñas. También puedes descargar un documento legible con todas tus claves.
         </p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -707,11 +875,11 @@
     </button>
     <button class="nav-btn" id="navAnalisis" onclick="switchTab('tab-analisis', this)">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" /></svg>
-      Gráficos & Stats
+      Gráficos
     </button>
     <button class="nav-btn" id="navDatos" onclick="switchTab('tab-datos', this)">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zm0 4h16M4 15h16" /></svg>
-      Registros BD
+      Registros
     </button>
     <button class="nav-btn" id="navAdmin" onclick="switchTab('tab-admin', this)">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -734,52 +902,64 @@
         <input type="hidden" id="formTrapName">
         <input type="hidden" id="formGpsCoords">
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
           <div>
-            <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">📅 Fecha:</label>
+            <label style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">📅 Fecha:</label>
             <input type="date" id="formFecha" class="form-control" required>
           </div>
           <div>
-            <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">⏰ Hora:</label>
+            <label style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">⏰ Hora:</label>
             <input type="time" id="formHora" class="form-control" required>
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:6px 10px; margin-bottom:12px; font-size:0.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:8px 12px; margin-bottom:14px; font-size:0.82rem; gap:8px;">
           <div>👤 <strong>Operario:</strong> <span id="formOperarioBadge" style="color:var(--primary); font-weight:800;">-</span></div>
-          <button type="button" class="btn btn-secondary" onclick="captureGpsLocation()" style="padding:3px 8px; font-size:0.72rem;">📍 <span id="gpsStatusText">Verificar GPS</span></button>
+          <button type="button" class="btn btn-secondary" onclick="captureGpsLocation()" style="padding:6px 10px; min-height:38px; font-size:0.8rem;">📍 <span id="gpsStatusText">Verificar GPS</span></button>
         </div>
 
         <div class="counter-grid">
           <div class="counter-box">
             <label>Machos</label>
-            <input type="number" id="formMachos" min="0" value="0" required>
+            <div class="stepper-row">
+              <button type="button" class="btn-step" onclick="stepCounter('formMachos', -1)" aria-label="Restar macho">−</button>
+              <input type="number" id="formMachos" inputmode="numeric" pattern="[0-9]*" min="0" value="0" required>
+              <button type="button" class="btn-step" onclick="stepCounter('formMachos', 1)" aria-label="Sumar macho">+</button>
+            </div>
           </div>
           <div class="counter-box">
             <label>Hembras</label>
-            <input type="number" id="formHembras" min="0" value="0" required>
+            <div class="stepper-row">
+              <button type="button" class="btn-step" onclick="stepCounter('formHembras', -1)" aria-label="Restar hembra">−</button>
+              <input type="number" id="formHembras" inputmode="numeric" pattern="[0-9]*" min="0" value="0" required>
+              <button type="button" class="btn-step" onclick="stepCounter('formHembras', 1)" aria-label="Sumar hembra">+</button>
+            </div>
           </div>
           <div class="counter-box" style="border-color:#fef08a; background:#fefce8;">
             <label style="color:#b45309;">Descabezados</label>
-            <input type="number" id="formDesc" min="0" value="0" required style="color:#b45309;">
+            <div class="stepper-row">
+              <button type="button" class="btn-step" style="color:#b45309;" onclick="stepCounter('formDesc', -1)" aria-label="Restar descabezado">−</button>
+              <input type="number" id="formDesc" inputmode="numeric" pattern="[0-9]*" min="0" value="0" required style="color:#b45309;">
+              <button type="button" class="btn-step" style="color:#b45309;" onclick="stepCounter('formDesc', 1)" aria-label="Sumar descabezado">+</button>
+            </div>
           </div>
         </div>
 
-        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:12px;">
-          <label style="display:block; font-size:0.75rem; font-weight:700; color:#475569; margin-bottom:6px; text-transform:uppercase;">
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
+          <label style="display:block; font-size:0.78rem; font-weight:700; color:#475569; margin-bottom:8px; text-transform:uppercase;">
             ⚡ Mantenimiento e Incidencias en Campo:
           </label>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; font-size:0.75rem;">
-            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <div class="incidence-grid">
+            <label class="incidence-item">
               <input type="checkbox" id="chkCambioFeromona"> 🧪 Cambio feromona
             </label>
-            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <label class="incidence-item">
               <input type="checkbox" id="chkTrampaVolcada"> ⚠️ Trampa volcada/caída
             </label>
-            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <label class="incidence-item">
               <input type="checkbox" id="chkFaltaPieza"> 🧩 Deterioro / falta pieza
             </label>
-            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <label class="incidence-item">
               <input type="checkbox" id="chkTrampaRepuesta"> 🔄 Trampa repuesta
             </label>
           </div>
@@ -790,7 +970,7 @@
           <textarea id="formObs" class="form-control" rows="2" placeholder="Notas adicionales de campo..."></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;">
+        <button type="submit" class="btn btn-primary" style="width:100%; min-height:52px; font-size:1.05rem; font-weight:700;">
           💾 Guardar Inspección
         </button>
       </form>
@@ -806,29 +986,29 @@
         <h3>Cambiar Usuario / Modo de Acceso</h3>
         <button class="btn-close" onclick="closeModal('roleModal')">&times;</button>
       </div>
-      <p style="font-size:0.8rem; color:#64748b; margin-bottom:12px;">
+      <p style="font-size:0.86rem; color:#64748b; margin-bottom:12px;">
         Selecciona el usuario al que deseas cambiar e introduce su contraseña o PIN:
       </p>
-      <div id="usersSwitchList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div id="usersSwitchList" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </div>
 
   <div id="pinPromptModal" class="modal">
-    <div class="modal-content" style="max-width:380px; text-align:center;">
+    <div class="modal-content" style="max-width:400px; text-align:center;">
       <div class="modal-header">
         <h3 id="pinPromptTitle">Validación de Acceso</h3>
         <button class="btn-close" onclick="closeModal('pinPromptModal')">&times;</button>
       </div>
       <input type="hidden" id="pinPromptTargetUserId">
-      <div style="font-size:0.85rem; color:#475569; margin-bottom:12px;" id="pinPromptUserDesc"></div>
+      <div style="font-size:0.9rem; color:#475569; margin-bottom:12px;" id="pinPromptUserDesc"></div>
       <div style="position:relative; margin-bottom:12px;">
-        <input type="password" id="pinPromptInput" class="form-control" placeholder="Introduce clave" maxlength="32" style="font-size:1.15rem; letter-spacing:2px; text-align:center; padding:10px 38px;" onkeydown="if(event.key==='Enter') confirmSwitchWithPin()">
-        <button type="button" onclick="togglePasswordVisibility('pinPromptInput', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1rem; color:#64748b;">👁️</button>
+        <input type="password" id="pinPromptInput" class="form-control" placeholder="Introduce clave" maxlength="32" style="font-size:1.15rem; letter-spacing:2px; text-align:center; padding:10px 44px;" onkeydown="if(event.key==='Enter') confirmSwitchWithPin()">
+        <button type="button" onclick="togglePasswordVisibility('pinPromptInput', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.15rem; color:#64748b; min-width:36px; min-height:36px;">👁️</button>
       </div>
-      <div id="pinPromptError" style="color:#dc2626; font-size:0.8rem; font-weight:700; margin-bottom:12px; display:none;">
+      <div id="pinPromptError" style="color:#dc2626; font-size:0.85rem; font-weight:700; margin-bottom:12px; display:none;">
         ❌ Contraseña o PIN incorrecto
       </div>
-      <button class="btn btn-primary" onclick="confirmSwitchWithPin()" style="width:100%; padding:11px;">
+      <button class="btn btn-primary" onclick="confirmSwitchWithPin()" style="width:100%; min-height:50px; font-size:1rem;">
         🔓 Confirmar y Acceder
       </button>
     </div>
@@ -861,7 +1041,7 @@
           <label>Enlace a Google Maps:</label>
           <input type="url" id="trapInputLink" class="form-control" placeholder="https://maps.google.com/..." required>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">Guardar Trampa</button>
+        <button type="submit" class="btn btn-primary" style="width:100%; min-height:48px;">Guardar Trampa</button>
       </form>
     </div>
   </div>
@@ -885,7 +1065,7 @@
           <label>Plaga Principal:</label>
           <input type="text" id="clientInputPest" class="form-control" value="Picudo Rojo (Rhynchophorus ferrugineus)" required>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">Guardar Centro</button>
+        <button type="submit" class="btn btn-primary" style="width:100%; min-height:48px;">Guardar Centro</button>
       </form>
     </div>
   </div>
@@ -923,9 +1103,9 @@
         <div class="form-group">
           <label>Contraseña o PIN (4 a 32 caracteres — letras, números o símbolos):</label>
           <input type="text" id="userModalPin" class="form-control" minlength="4" maxlength="32" required placeholder="Ej: Solivent2026#">
-          <small style="color:#64748b; font-size:0.75rem;">Admite contraseñas largas de 8, 12, 16 o hasta 32 caracteres.</small>
+          <small style="color:#64748b; font-size:0.78rem;">Admite contraseñas largas de 8, 12, 16 o hasta 32 caracteres.</small>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">💾 Guardar Usuario</button>
+        <button type="submit" class="btn btn-primary" style="width:100%; min-height:48px;">💾 Guardar Usuario</button>
       </form>
     </div>
   </div>
@@ -954,6 +1134,21 @@
         inp.type = 'password';
         btn.textContent = '👁️';
       }
+    }
+
+    function stepCounter(inputId, delta) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const current = parseInt(inp.value, 10) || 0;
+      inp.value = Math.max(0, current + delta);
+    }
+
+    function toggleMobileFilterBar(barId, btn) {
+      const bar = document.getElementById(barId);
+      if (!bar) return;
+      const collapsed = bar.classList.toggle('mobile-collapsed');
+      const arrow = btn.querySelector('span:last-child');
+      if (arrow) arrow.textContent = collapsed ? '▾' : '▴';
     }
 
     // ==========================================
@@ -1057,7 +1252,7 @@
 
         if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
           const swCode = `
-            const CACHE_NAME = 'plagcontrol-pwa-v74';
+            const CACHE_NAME = 'plagcontrol-pwa-v75-mobile';
             self.addEventListener('install', e => {
               e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll([self.location.href.split('#')[0], 'https://cdn.jsdelivr.net/npm/chart.js']).catch(() => {})));
               self.skipWaiting();
@@ -1102,7 +1297,6 @@
         initAppAfterLogin();
       } else {
         document.getElementById('loginOverlay').style.display = 'flex';
-        setTimeout(() => document.getElementById('loginPinInput').focus(), 100);
       }
     });
 
@@ -1140,7 +1334,6 @@
           if (json && json.status === 'denied') {
             return { ok: false };
           }
-          // Si Apps Script antiguo devuelve "Acción POST no reconocida", usar verificación local de respaldo
         } catch (e) {}
       }
       const localUser = appState.users.find(u => u.id === userId);
@@ -1192,7 +1385,6 @@
       document.getElementById('loginErrorMsg').style.display = 'none';
       populateLoginUserSelect();
       document.getElementById('loginOverlay').style.display = 'flex';
-      setTimeout(() => document.getElementById('loginPinInput').focus(), 150);
     }
 
     function initAppAfterLogin() {
@@ -1219,13 +1411,13 @@
       list.innerHTML = '';
       appState.users.forEach(u => {
         const div = document.createElement('div');
-        div.style = "display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:#f8fafc; border:1px solid var(--border); border-radius:8px;";
+        div.style = "display:flex; justify-content:space-between; align-items:center; padding:12px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; gap:8px;";
         const isCurrent = u.id === appState.activeUserId;
         div.innerHTML = `
           <div>
             <strong>${escapeHTML(u.name)}</strong> <span class="badge role-${escapeHTML(u.role.toLowerCase())}" style="margin-left:6px;">${escapeHTML(u.role)}</span>
           </div>
-          <button class="btn ${isCurrent ? 'btn-secondary' : 'btn-primary'}" style="padding:5px 10px; font-size:0.75rem;" onclick="promptPinForSwitch('${escapeHTML(u.id)}')">
+          <button class="btn ${isCurrent ? 'btn-secondary' : 'btn-primary'}" style="padding:8px 12px; min-height:40px; font-size:0.82rem;" onclick="promptPinForSwitch('${escapeHTML(u.id)}')">
             ${isCurrent ? 'Activo' : 'Conectar'}
           </button>
         `;
@@ -1351,6 +1543,7 @@
       const target = document.getElementById(tabId);
       if (target) target.classList.add('active');
       if (btn) btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (tabId === 'tab-analisis') setTimeout(updateCharts, 100);
     }
 
@@ -1452,7 +1645,7 @@
       container.innerHTML = '';
 
       if (!client.traps || client.traps.length === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No hay trampas cargadas en este centro todavía. Pulsa ☁️ Nube arriba si deseas sincronizar desde Google Sheets.</div>`;
+        container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No hay trampas cargadas en este centro todavía. Pulsa ☁️ arriba si deseas sincronizar desde Google Sheets.</div>`;
         return;
       }
 
@@ -1468,8 +1661,8 @@
         if (canManage) {
           adminButtons = `
             <div style="display:flex; gap:6px;">
-              <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem; color:#2563eb;" onclick="openTrapModal('${escapeHTML(t.id)}')">✏️</button>
-              ${appState.currentRole === 'ADMIN' ? `<button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem; color:#dc2626;" onclick="deleteTrap('${escapeHTML(t.id)}')">🗑️</button>` : ''}
+              <button class="btn btn-secondary" style="padding:6px 10px; min-height:38px; font-size:0.82rem; color:#2563eb;" onclick="openTrapModal('${escapeHTML(t.id)}')">✏️</button>
+              ${appState.currentRole === 'ADMIN' ? `<button class="btn btn-secondary" style="padding:6px 10px; min-height:38px; font-size:0.82rem; color:#dc2626;" onclick="deleteTrap('${escapeHTML(t.id)}')">🗑️</button>` : ''}
             </div>
           `;
         }
@@ -1484,8 +1677,8 @@
             </div>
             ${adminButtons}
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.35;">📍 ${escapeHTML(t.desc)}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.4;">📍 ${escapeHTML(t.desc)}</div>
             <div>${pheroBadge}</div>
           </div>
           <div class="btn-group">
@@ -1535,7 +1728,7 @@
       navigator.geolocation.getCurrentPosition(
         pos => {
           document.getElementById('formGpsCoords').value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
-          status.textContent = "GPS OK";
+          status.textContent = "GPS OK ✅";
         },
         err => { status.textContent = "Sin GPS"; alert("No se pudo obtener señal GPS: " + err.message); }
       );
@@ -1768,10 +1961,10 @@
       tbody.innerHTML = '';
       const filtered = customList || getTableFilteredRecords();
       const badge = document.getElementById('tableCountBadge');
-      if (badge) badge.textContent = `(${filtered.length} registros)`;
+      if (badge) badge.textContent = `(${filtered.length})`;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="padding:18px; color:#64748b; font-style:italic;">No se encontraron registros con los filtros seleccionados.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="padding:18px; color:#64748b; font-style:italic; text-align:center;">No se encontraron registros con los filtros seleccionados.</td></tr>`;
         return;
       }
 
@@ -1782,28 +1975,31 @@
 
         let actionHtml = '-';
         if (editable || canDelete) {
-          actionHtml = `<div style="display:flex; gap:4px; justify-content:center;">`;
+          actionHtml = `<div style="display:flex; gap:8px; justify-content:center;">`;
           if (editable) {
-            actionHtml += `<button class="btn btn-secondary" style="padding:3px 7px; font-size:0.74rem;" onclick="openModal('${escapeHTML(r.trampa_id)}', '${escapeHTML(r.nombre)}', '${escapeHTML(r.id)}')">✏️</button>`;
+            actionHtml += `<button class="btn btn-secondary" style="padding:6px 12px; min-height:38px; font-size:0.82rem;" onclick="openModal('${escapeHTML(r.trampa_id)}', '${escapeHTML(r.nombre)}', '${escapeHTML(r.id)}')">✏️ Editar</button>`;
           }
           if (canDelete) {
-            actionHtml += `<button class="btn btn-secondary" style="padding:3px 7px; font-size:0.74rem; color:#dc2626;" onclick="deleteInspectionRecord('${escapeHTML(r.id)}')">🗑️</button>`;
+            actionHtml += `<button class="btn btn-secondary" style="padding:6px 12px; min-height:38px; font-size:0.82rem; color:#dc2626;" onclick="deleteInspectionRecord('${escapeHTML(r.id)}')">🗑️</button>`;
           }
           actionHtml += `</div>`;
         } else if (appState.currentRole === 'OPERARIO') {
-          actionHtml = `<span style="font-size:0.7rem; color:#94a3b8;">🔒 +8h</span>`;
+          actionHtml = `<span style="font-size:0.78rem; color:#94a3b8;">🔒 +8h</span>`;
         }
 
+        const dateFormatted = escapeHTML(formatShortDate(r.fecha, r.fecha_iso));
+        const timeFormatted = r.hora ? ` <span style="font-size:0.78rem; color:#64748b;">(${escapeHTML(r.hora)})</span>` : '';
+
         tr.innerHTML = `
-          <td class="col-print-0" style="font-weight:600; white-space:nowrap;">${escapeHTML(formatShortDate(r.fecha, r.fecha_iso))} ${r.hora ? `<br><span style="font-size:0.7rem; color:#64748b;">${escapeHTML(r.hora)}</span>` : ''}</td>
-          <td class="col-print-1"><span class="badge badge-t">${escapeHTML(r.trampa_id)}</span></td>
-          <td class="col-print-2">${escapeHTML(r.nombre)}</td>
-          <td class="col-print-3">${Number(r.machos) || 0}</td>
-          <td class="col-print-4">${Number(r.hembras) || 0}</td>
-          <td class="col-print-5" style="color:var(--warning); font-weight:700;">${Number(r.descabezados) || 0}</td>
-          <td class="col-print-6" style="font-weight:700;">${Number(r.total_gen) || 0}</td>
-          <td class="col-print-7"><span class="badge-operario">${escapeHTML(r.operario || r.operario_role || 'Histórico')}</span></td>
-          <td class="col-print-8" style="text-align:left; font-size:0.75rem; color:#64748b;">${escapeHTML(r.obs || '-')}</td>
+          <td class="col-print-0" style="font-weight:700; white-space:nowrap;"><span class="mobile-card-label">📅 Fecha</span><span>${dateFormatted}${timeFormatted}</span></td>
+          <td class="col-print-1"><span class="mobile-card-label">📍 Trampa</span><span class="badge badge-t">${escapeHTML(r.trampa_id)}</span></td>
+          <td class="col-print-2"><span class="mobile-card-label">Ubicación</span><span>${escapeHTML(r.nombre)}</span></td>
+          <td class="col-print-3"><span class="mobile-card-label">Machos (M)</span><strong>${Number(r.machos) || 0}</strong></td>
+          <td class="col-print-4"><span class="mobile-card-label">Hembras (H)</span><strong>${Number(r.hembras) || 0}</strong></td>
+          <td class="col-print-5" style="color:var(--warning); font-weight:700;"><span class="mobile-card-label">Descabezados</span><span>${Number(r.descabezados) || 0}</span></td>
+          <td class="col-print-6" style="font-weight:800; color:var(--primary);"><span class="mobile-card-label">Total Capturas</span><span>${Number(r.total_gen) || 0}</span></td>
+          <td class="col-print-7"><span class="mobile-card-label">Operario</span><span class="badge-operario">${escapeHTML(r.operario || r.operario_role || 'Histórico')}</span></td>
+          <td class="col-print-8" style="text-align:left; font-size:0.8rem; color:#475569;"><span class="mobile-card-label">Notas</span><span>${escapeHTML(r.obs || '-')}</span></td>
           <td class="no-print">${actionHtml}</td>
         `;
         tbody.appendChild(tr);
@@ -1864,6 +2060,9 @@
       if (chartEvolInstance) chartEvolInstance.destroy();
       if (chartPTDInstance) chartPTDInstance.destroy();
 
+      const isMobile = window.innerWidth <= 768;
+      const legendPos = isMobile ? 'bottom' : 'top';
+
       const ctx1 = document.getElementById('chartEvolucion').getContext('2d');
       chartEvolInstance = new Chart(ctx1, {
         type: 'line',
@@ -1871,8 +2070,11 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'top' } },
-          scales: { y: { beginAtZero: true, title: { display: true, text: 'N.º Ejemplares' } } }
+          plugins: { legend: { position: legendPos } },
+          scales: {
+            x: { ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: isMobile ? 7 : 15 } },
+            y: { beginAtZero: true, title: { display: !isMobile, text: 'N.º Ejemplares' } }
+          }
         }
       });
 
@@ -1883,8 +2085,11 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'top' } },
-          scales: { y: { beginAtZero: true, title: { display: true, text: 'PTD (Capturas / Día)' } } }
+          plugins: { legend: { position: legendPos } },
+          scales: {
+            x: { ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: isMobile ? 7 : 15 } },
+            y: { beginAtZero: true, title: { display: !isMobile, text: 'PTD (Capturas / Día)' } }
+          }
         }
       });
 
@@ -2159,15 +2364,15 @@
       container.innerHTML = '';
       appState.clients.forEach(c => {
         const div = document.createElement('div');
-        div.style = "display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; gap:8px;";
+        div.style = "display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; gap:8px;";
         div.innerHTML = `
           <div>
-            <strong>${escapeHTML(c.name)}</strong> <span style="font-size:0.75rem; color:#64748b;">(${escapeHTML(c.pest)})</span>
-            <div style="font-size:0.78rem; color:#475569;">${(c.traps || []).length} trampas • ${(c.records || []).length} registros</div>
+            <strong>${escapeHTML(c.name)}</strong> <span style="font-size:0.8rem; color:#64748b;">(${escapeHTML(c.pest)})</span>
+            <div style="font-size:0.82rem; color:#475569;">${(c.traps || []).length} trampas • ${(c.records || []).length} registros</div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="openClientModal('${escapeHTML(c.id)}')">✏️</button>
-            <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem; color:#dc2626;" onclick="deleteClient('${escapeHTML(c.id)}')">🗑️</button>
+            <button class="btn btn-secondary" style="padding:6px 10px; min-height:38px; font-size:0.82rem;" onclick="openClientModal('${escapeHTML(c.id)}')">✏️</button>
+            <button class="btn btn-secondary" style="padding:6px 10px; min-height:38px; font-size:0.82rem; color:#dc2626;" onclick="deleteClient('${escapeHTML(c.id)}')">🗑️</button>
           </div>
         `;
         container.appendChild(div);
@@ -2343,12 +2548,12 @@
         tr.innerHTML = `
           <td><strong>${escapeHTML(u.name)}</strong></td>
           <td><span class="badge role-${escapeHTML(u.role.toLowerCase())}">${escapeHTML(u.role)}</span></td>
-          <td style="font-size:0.76rem;">${escapeHTML(clientLabel)}</td>
-          <td><code style="font-size:0.75rem; ${showUserPinsInTable ? 'background:#fef3c7; padding:2px 6px; border-radius:4px; color:#92400e; font-weight:700;' : ''}">${escapeHTML(pinDisplay)}</code></td>
+          <td style="font-size:0.8rem;">${escapeHTML(clientLabel)}</td>
+          <td><code style="font-size:0.8rem; ${showUserPinsInTable ? 'background:#fef3c7; padding:3px 6px; border-radius:4px; color:#92400e; font-weight:700;' : ''}">${escapeHTML(pinDisplay)}</code></td>
           <td>
-            <div style="display:flex; gap:4px; justify-content:center;">
-              <button class="btn btn-secondary" style="padding:3px 8px; font-size:0.72rem;" onclick="openUserModal('${escapeHTML(u.id)}')">✏️ Editar</button>
-              <button class="btn btn-secondary" style="padding:3px 8px; font-size:0.72rem; color:#dc2626;" onclick="deleteUser('${escapeHTML(u.id)}')">🗑️</button>
+            <div style="display:flex; gap:6px; justify-content:center;">
+              <button class="btn btn-secondary" style="padding:6px 10px; min-height:38px; font-size:0.8rem;" onclick="openUserModal('${escapeHTML(u.id)}')">✏️ Editar</button>
+              <button class="btn btn-secondary" style="padding:6px 10px; min-height:38px; font-size:0.8rem; color:#dc2626;" onclick="deleteUser('${escapeHTML(u.id)}')">🗑️</button>
             </div>
           </td>
         `;

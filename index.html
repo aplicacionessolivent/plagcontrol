@@ -585,7 +585,7 @@
               <option value="VOLCADA">⚠️ Trampa volcada / caída</option>
               <option value="PIEZA">🧩 Deterioro / falta pieza</option>
               <option value="REPUESTA">🔄 Trampa repuesta</option>
-              <option value="CAPTURAS">🪲 Con capturas (> 0)</option>
+              <option value="CAPTURAS">🪲 Con capturas (&gt; 0)</option>
             </select>
           </div>
           <button class="btn btn-secondary" onclick="resetTableFilters()" style="padding:5px 9px; font-size:0.78rem;">🔄 Limpiar</button>
@@ -745,7 +745,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3 id="modalTrapTitle">Registrar Inspección</h3>
-        <button class="btn-close" onclick="closeModal('countModal')">×</button>
+        <button class="btn-close" onclick="closeModal('countModal')">&times;</button>
       </div>
       <form id="countForm" onsubmit="saveInspection(event)">
         <input type="hidden" id="formRecordId">
@@ -823,7 +823,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3>Cambiar Usuario / Modo de Acceso</h3>
-        <button class="btn-close" onclick="closeModal('roleModal')">×</button>
+        <button class="btn-close" onclick="closeModal('roleModal')">&times;</button>
       </div>
       <p style="font-size:0.8rem; color:#64748b; margin-bottom:12px;">
         Selecciona el usuario al que deseas cambiar e introduce su contraseña o PIN:
@@ -836,7 +836,7 @@
     <div class="modal-content" style="max-width:380px; text-align:center;">
       <div class="modal-header">
         <h3 id="pinPromptTitle">Validación de Acceso</h3>
-        <button class="btn-close" onclick="closeModal('pinPromptModal')">×</button>
+        <button class="btn-close" onclick="closeModal('pinPromptModal')">&times;</button>
       </div>
       <input type="hidden" id="pinPromptTargetUserId">
       <div style="font-size:0.85rem; color:#475569; margin-bottom:12px;" id="pinPromptUserDesc"></div>
@@ -860,7 +860,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3 id="trapModalTitle">Añadir Nueva Trampa</h3>
-        <button class="btn-close" onclick="closeModal('trapModal')">×</button>
+        <button class="btn-close" onclick="closeModal('trapModal')">&times;</button>
       </div>
       <form onsubmit="saveTrapData(event)">
         <input type="hidden" id="editTrapOriginalId">
@@ -892,7 +892,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3 id="clientModalTitle">Nuevo Centro de Control</h3>
-        <button class="btn-close" onclick="closeModal('clientModal')">×</button>
+        <button class="btn-close" onclick="closeModal('clientModal')">&times;</button>
       </div>
       <form onsubmit="saveClientData(event)">
         <input type="hidden" id="editClientId">
@@ -916,7 +916,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3 id="userModalTitle">Configurar Usuario</h3>
-        <button class="btn-close" onclick="closeModal('userModal')">×</button>
+        <button class="btn-close" onclick="closeModal('userModal')">&times;</button>
       </div>
       <form onsubmit="saveUserData(event)">
         <input type="hidden" id="userModalId">
@@ -956,11 +956,11 @@
     function escapeHTML(str) {
       if (str === null || str === undefined) return '';
       return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
     function togglePasswordVisibility(inputId, btn) {
@@ -1159,6 +1159,7 @@
           if (json && json.status === 'denied') {
             return { ok: false };
           }
+          // Si Apps Script antiguo devuelve "Acción POST no reconocida", usar verificación local de respaldo
         } catch (e) {}
       }
       const localUser = appState.users.find(u => u.id === userId);

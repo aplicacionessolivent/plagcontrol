@@ -286,26 +286,32 @@
       z-index: 1;
       background: #eef2f6;
     }
-    .trap-pin-marker {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      pointer-events: auto;
-      transform: translate(-7px, -50%);
-    }
-    .trap-pin-marker.label-left {
-      flex-direction: row-reverse;
-      transform: translate(calc(-100% + 7px), -50%);
-    }
-    .trap-pin-dot {
-      width: 14px;
-      height: 14px;
+    .trap-pin-dot-only {
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.45);
-      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.5);
     }
+    .trap-pin-label-box {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #1e3a8a;
+      border-radius: 5px;
+      padding: 1px 4.5px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.28);
+      line-height: 1.25;
+      white-space: nowrap;
+      letter-spacing: -0.1px;
+      pointer-events: auto;
+    }
+    .trap-pin-label-box .pin-id { color: #1e3a8a; font-weight: 800; }
+    .trap-pin-label-box .pin-m { color: #059669; }
+    .trap-pin-label-box .pin-h { color: #2563eb; }
+    .trap-pin-label-box .pin-d { color: #d97706; }
     #capturesMapContainer .leaflet-tile-pane {
       filter: saturate(0.75) brightness(1.03);
     }
@@ -2182,6 +2188,181 @@
       return null;
     }
 
+    function layoutMapLabelsWithoutOverlap() {
+      if (!capturesMapInstance || !window._activeMapTrapPoints || window._activeMapTrapPoints.length === 0) return;
+
+      const map = capturesMapInstance;
+      const size = map.getSize();
+      const mapW = size.x || 900;
+      const mapH = size.y || 650;
+
+      // Clean previous label layer
+      if (window._capturesLabelsLayer) {
+        capturesMapLayerGroup.removeLayer(window._capturesLabelsLayer);
+      }
+      window._capturesLabelsLayer = L.layerGroup().addTo(capturesMapLayerGroup);
+
+      // Build obstacle list for all dots (so NO label ever covers its own or another dot)
+      const dotRadius = 11; // generous safety margin around the 13px dot
+      const dotObstacles = window._activeMapTrapPoints.map(p => {
+        const pt = map.latLngToContainerPoint(p.coords);
+        return {
+          id: p.t.id,
+          x: pt.x,
+          y: pt.y,
+          left: pt.x - dotRadius,
+          right: pt.x + dotRadius,
+          top: pt.y - dotRadius,
+          bottom: pt.y + dotRadius
+        };
+      });
+
+      const placedLabels = [];
+      const pad = 4; // minimum gap between labels
+
+      function rectsOverlap(a, b, extraPad = 0) {
+        return !(
+          a.right + extraPad <= b.left ||
+          a.left - extraPad >= b.right ||
+          a.bottom + extraPad <= b.top ||
+          a.top - extraPad >= b.bottom
+        );
+      }
+
+      // Sort points by density (points with more close neighbors get placed first)
+      const items = window._activeMapTrapPoints.map((p, idx) => {
+        const pt = dotObstacles[idx];
+        let neighborScore = 0;
+        dotObstacles.forEach((o, j) => {
+          if (idx === j) return;
+          const dist = Math.hypot(pt.x - o.x, pt.y - o.y);
+          if (dist < 140) neighborScore += (140 - dist);
+        });
+        return { ...p, pt, neighborScore };
+      });
+      items.sort((a, b) => b.neighborScore - a.neighborScore);
+
+      // Measure label sizes using a hidden temporary div
+      const measurer = document.createElement('div');
+      measurer.style.cssText = 'position:fixed; left:-9999px; top:-9999px; visibility:hidden;';
+      document.body.appendChild(measurer);
+
+      // Generate candidate offsets around a dot in concentric rings
+      function getCandidates(w, h) {
+        const cands = [];
+        const rings = [
+          { dx: 14, dy: 14 },
+          { dx: 24, dy: 24 },
+          { dx: 38, dy: 34 },
+          { dx: 54, dy: 46 },
+          { dx: 74, dy: 60 }
+        ];
+        rings.forEach(({ dx, dy }) => {
+          // Right, Left, Top, Bottom, and diagonals
+          cands.push({ x: dx, y: -h / 2 });               // right
+          cands.push({ x: -w - dx, y: -h / 2 });          // left
+          cands.push({ x: -w / 2, y: -h - dy });          // top
+          cands.push({ x: -w / 2, y: dy });               // bottom
+          cands.push({ x: dx, y: -h - dy * 0.7 });        // top-right
+          cands.push({ x: -w - dx, y: -h - dy * 0.7 });   // top-left
+          cands.push({ x: dx, y: dy * 0.7 });             // bottom-right
+          cands.push({ x: -w - dx, y: dy * 0.7 });        // bottom-left
+        });
+        return cands;
+      }
+
+      items.forEach(item => {
+        const innerHtml = `<span class="pin-id">${escapeHTML(item.t.id)}</span> · <span class="pin-m">M:${item.stats.m}</span> <span class="pin-h">H:${item.stats.h}</span> <span class="pin-d">D:${item.stats.d}</span>`;
+        const el = document.createElement('span');
+        el.className = 'trap-pin-label-box';
+        el.style.position = 'static';
+        el.style.display = 'inline-block';
+        el.innerHTML = innerHtml;
+        measurer.innerHTML = '';
+        measurer.appendChild(el);
+        const w = Math.ceil(el.offsetWidth) + 2;
+        const h = Math.ceil(el.offsetHeight) + 2;
+
+        const candidates = getCandidates(w, h);
+        let bestRect = null;
+        let bestScore = Infinity;
+
+        for (const c of candidates) {
+          const rect = {
+            left: item.pt.x + c.x,
+            top: item.pt.y + c.y,
+            right: item.pt.x + c.x + w,
+            bottom: item.pt.y + c.y + h
+          };
+
+          // Keep strictly inside map bounds
+          const outOfBounds = (rect.left < 6 || rect.right > mapW - 6 || rect.top < 6 || rect.bottom > mapH - 6);
+          if (outOfBounds) continue;
+
+          // Check dot collisions (never cover ANY dot)
+          let hitsDot = false;
+          for (const d of dotObstacles) {
+            if (rectsOverlap(rect, d, 2)) { hitsDot = true; break; }
+          }
+          if (hitsDot) continue;
+
+          // Check label collisions (never cover ANY other label)
+          let hitsLabel = false;
+          for (const pl of placedLabels) {
+            if (rectsOverlap(rect, pl, pad)) { hitsLabel = true; break; }
+          }
+          if (hitsLabel) continue;
+
+          // Prefer closest valid position to the dot
+          const cx = (rect.left + rect.right) / 2;
+          const cy = (rect.top + rect.bottom) / 2;
+          const dist = Math.hypot(cx - item.pt.x, cy - item.pt.y);
+          if (dist < bestScore) {
+            bestScore = dist;
+            bestRect = rect;
+          }
+        }
+
+        // Fallback if very crowded: pick position with fewest overlaps
+        if (!bestRect) {
+          const fallback = candidates[0];
+          bestRect = {
+            left: Math.max(6, Math.min(mapW - w - 6, item.pt.x + fallback.x)),
+            top: Math.max(6, Math.min(mapH - h - 6, item.pt.y + fallback.y))
+          };
+          bestRect.right = bestRect.left + w;
+          bestRect.bottom = bestRect.top + h;
+        }
+
+        placedLabels.push(bestRect);
+
+        // Compute nearest point on label box edge for a clean leader line
+        const anchorX = Math.max(bestRect.left, Math.min(item.pt.x, bestRect.right));
+        const anchorY = Math.max(bestRect.top, Math.min(item.pt.y, bestRect.bottom));
+        const lineEndLatLng = map.containerPointToLatLng([anchorX, anchorY]);
+        const labelTopLeftLatLng = map.containerPointToLatLng([bestRect.left, bestRect.top]);
+
+        // Thin leader line connecting dot to label box
+        L.polyline([item.coords, lineEndLatLng], {
+          color: '#1e3a8a',
+          weight: 1.2,
+          opacity: 0.75,
+          interactive: false
+        }).addTo(window._capturesLabelsLayer);
+
+        // Label box marker
+        const labelIcon = L.divIcon({
+          className: '',
+          html: `<div class="trap-pin-label-box" style="position:relative;">${innerHtml}</div>`,
+          iconSize: [w, h],
+          iconAnchor: [0, 0]
+        });
+        L.marker(labelTopLeftLatLng, { icon: labelIcon, zIndexOffset: 200 }).addTo(window._capturesLabelsLayer);
+      });
+
+      document.body.removeChild(measurer);
+    }
+
     function renderCapturesMap(filteredRecords, periodLabel) {
       const container = document.getElementById('capturesMapContainer');
       if (!container || typeof L === 'undefined') return;
@@ -2234,50 +2415,37 @@
           if (recWithGps) coords = extractLatLngFromLink(recWithGps.gps);
         }
         if (!coords) return;
-        trapPoints.push({ t, coords });
-      });
-
-      let minLng = Infinity, maxLng = -Infinity;
-      trapPoints.forEach(p => {
-        if (p.coords[1] < minLng) minLng = p.coords[1];
-        if (p.coords[1] > maxLng) maxLng = p.coords[1];
-      });
-      const lngThreshold = minLng + (maxLng - minLng) * 0.65;
-
-      const bounds = [];
-      trapPoints.forEach(({ t, coords }) => {
         const stats = totalsByTrap[t.id] || { m: 0, h: 0, d: 0, tot: 0 };
         const color = stats.tot === 0 ? '#10b981' : (stats.tot < 10 ? '#f59e0b' : '#ef4444');
-        const placeLeft = (trapPoints.length > 1 && coords[1] >= lngThreshold);
-        const labelHtml = `
-          <div class="trap-pin-marker ${placeLeft ? 'label-left' : ''}">
-            <span class="trap-pin-dot" style="background:${color};"></span>
-            <span class="trap-pin-label">
-              <span class="pin-id">${escapeHTML(t.id)}</span>
-              · <span class="pin-m">M:${stats.m}</span>
-              <span class="pin-h">H:${stats.h}</span>
-              <span class="pin-d">D:${stats.d}</span>
-            </span>
-          </div>
-        `;
-        const icon = L.divIcon({
+        trapPoints.push({ t, coords, stats, color });
+      });
+
+      window._activeMapTrapPoints = trapPoints;
+
+      // 1. Place all location dots strictly at their exact coordinates (highest z-index so dots are always visible)
+      const bounds = [];
+      trapPoints.forEach(({ coords, color }) => {
+        const dotIcon = L.divIcon({
           className: '',
-          html: labelHtml,
-          iconSize: [0, 0],
-          iconAnchor: [0, 0]
+          html: `<div class="trap-pin-dot-only" style="background:${color};"></div>`,
+          iconSize: [13, 13],
+          iconAnchor: [6.5, 6.5]
         });
-        L.marker(coords, { icon }).addTo(capturesMapLayerGroup);
+        L.marker(coords, { icon: dotIcon, zIndexOffset: 500 }).addTo(capturesMapLayerGroup);
         bounds.push(coords);
       });
 
       capturesMapInstance.invalidateSize(true);
       if (bounds.length > 0) {
         capturesMapInstance.fitBounds(bounds, {
-          paddingTopLeft: [110, 45],
-          paddingBottomRight: [110, 45],
+          paddingTopLeft: [115, 55],
+          paddingBottomRight: [115, 55],
           maxZoom: 16
         });
       }
+
+      // 2. Run collision-free label placement after map bounds settle
+      setTimeout(layoutMapLabelsWithoutOverlap, 120);
     }
 
     function toggleMapCustomDates() {
@@ -2387,10 +2555,13 @@
         setTimeout(() => {
           if (capturesMapInstance) {
             capturesMapInstance.invalidateSize(true);
+            layoutMapLabelsWithoutOverlap();
           }
-          window.print();
-          if (mapSection) mapSection.style.display = '';
-        }, 1500);
+          setTimeout(() => {
+            window.print();
+            if (mapSection) mapSection.style.display = '';
+          }, 150);
+        }, 1450);
       } else {
         setTimeout(() => window.print(), 150);
       }

@@ -398,8 +398,10 @@
       }
       body.print-hide-map #tab-mapa-print { display: none !important; }
       #capturesMapContainer {
-        height: 690px !important;
-        width: 100% !important;
+        width: 720px !important;
+        max-width: 100% !important;
+        height: 520px !important;
+        margin: 0 auto !important;
         border: 1.5px solid #cbd5e1 !important;
         border-radius: 6px !important;
         -webkit-print-color-adjust: exact !important;
@@ -2438,9 +2440,9 @@
       capturesMapInstance.invalidateSize(true);
       if (bounds.length > 0) {
         capturesMapInstance.fitBounds(bounds, {
-          paddingTopLeft: [115, 55],
-          paddingBottomRight: [115, 55],
-          maxZoom: 16
+          padding: [65, 65],
+          maxZoom: 15,
+          animate: false
         });
       }
 
@@ -2548,19 +2550,32 @@
 
       if (showMap) {
         const mapSection = document.getElementById('tab-mapa-print');
+        const mapEl = document.getElementById('capturesMapContainer');
         if (mapSection) mapSection.style.display = 'block';
+        if (mapEl) {
+          mapEl.style.width = '720px';
+          mapEl.style.height = '520px';
+          mapEl.style.margin = '0 auto';
+        }
         const mapData = getMapFilteredRecordsAndLabel(chartFiltered, periodLabel);
         renderCapturesMap(mapData.records, mapData.label);
-        // Dar tiempo a que Leaflet cargue las teselas del mapa antes de lanzar la impresión
         setTimeout(() => {
           if (capturesMapInstance) {
             capturesMapInstance.invalidateSize(true);
+            if (window._activeMapTrapPoints && window._activeMapTrapPoints.length > 0) {
+              const pts = window._activeMapTrapPoints.map(p => p.coords);
+              capturesMapInstance.fitBounds(pts, {
+                padding: [65, 65],
+                maxZoom: 15,
+                animate: false
+              });
+            }
             layoutMapLabelsWithoutOverlap();
           }
           setTimeout(() => {
             window.print();
             if (mapSection) mapSection.style.display = '';
-          }, 150);
+          }, 200);
         }, 1450);
       } else {
         setTimeout(() => window.print(), 150);

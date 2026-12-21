@@ -292,6 +292,11 @@
       gap: 4px;
       white-space: nowrap;
       pointer-events: auto;
+      transform: translate(-7px, -50%);
+    }
+    .trap-pin-marker.label-left {
+      flex-direction: row-reverse;
+      transform: translate(calc(-100% + 7px), -50%);
     }
     .trap-pin-dot {
       width: 14px;
@@ -2207,20 +2212,31 @@
         capturesMapLayerGroup.clearLayers();
       }
 
-      const bounds = [];
+      const trapPoints = [];
       traps.forEach(t => {
         let coords = extractLatLngFromLink(t.link);
         if (!coords) {
-          // Respaldo: buscar si algún registro de esta trampa tiene campo gps
           const recWithGps = (client.records || []).find(r => r.trampa_id === t.id && r.gps);
           if (recWithGps) coords = extractLatLngFromLink(recWithGps.gps);
         }
         if (!coords) return;
+        trapPoints.push({ t, coords });
+      });
 
+      let minLng = Infinity, maxLng = -Infinity;
+      trapPoints.forEach(p => {
+        if (p.coords[1] < minLng) minLng = p.coords[1];
+        if (p.coords[1] > maxLng) maxLng = p.coords[1];
+      });
+      const lngThreshold = minLng + (maxLng - minLng) * 0.65;
+
+      const bounds = [];
+      trapPoints.forEach(({ t, coords }) => {
         const stats = totalsByTrap[t.id] || { m: 0, h: 0, d: 0, tot: 0 };
         const color = stats.tot === 0 ? '#10b981' : (stats.tot < 10 ? '#f59e0b' : '#ef4444');
+        const placeLeft = (trapPoints.length > 1 && coords[1] >= lngThreshold);
         const labelHtml = `
-          <div class="trap-pin-marker">
+          <div class="trap-pin-marker ${placeLeft ? 'label-left' : ''}">
             <span class="trap-pin-dot" style="background:${color};"></span>
             <span class="trap-pin-label">
               <span class="pin-id">${escapeHTML(t.id)}</span>
@@ -2234,7 +2250,7 @@
           className: '',
           html: labelHtml,
           iconSize: [0, 0],
-          iconAnchor: [7, 7]
+          iconAnchor: [0, 0]
         });
         L.marker(coords, { icon }).addTo(capturesMapLayerGroup);
         bounds.push(coords);
@@ -2243,8 +2259,8 @@
       capturesMapInstance.invalidateSize(true);
       if (bounds.length > 0) {
         capturesMapInstance.fitBounds(bounds, {
-          paddingTopLeft: [40, 40],
-          paddingBottomRight: [145, 45],
+          paddingTopLeft: [110, 45],
+          paddingBottomRight: [110, 45],
           maxZoom: 16
         });
       }

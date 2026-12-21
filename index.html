@@ -301,12 +301,15 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.45);
       flex-shrink: 0;
     }
+    #capturesMapContainer .leaflet-tile-pane {
+      filter: saturate(0.75) brightness(1.03);
+    }
     .trap-pin-label {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 1.5px solid #1e3a8a;
       border-radius: 5px;
-      padding: 1px 5px;
-      font-size: 10.5px;
+      padding: 1px 4px;
+      font-size: 9.5px;
       font-weight: 700;
       color: #0f172a;
       box-shadow: 0 1px 3px rgba(0,0,0,0.25);
@@ -2194,9 +2197,8 @@
           attributionControl: true
         }).setView([39.456, -0.46], 14);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          subdomains: 'abcd',
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
           maxZoom: 19
         }).addTo(capturesMapInstance);
 
@@ -2240,7 +2242,11 @@
 
       capturesMapInstance.invalidateSize(true);
       if (bounds.length > 0) {
-        capturesMapInstance.fitBounds(bounds, { padding: [45, 75], maxZoom: 16 });
+        capturesMapInstance.fitBounds(bounds, {
+          paddingTopLeft: [40, 40],
+          paddingBottomRight: [145, 45],
+          maxZoom: 16
+        });
       }
     }
 
@@ -2298,10 +2304,12 @@
         renderCapturesMap(chartFiltered, periodLabel);
         // Dar tiempo a que Leaflet cargue las teselas del mapa antes de lanzar la impresión
         setTimeout(() => {
-          if (capturesMapInstance) capturesMapInstance.invalidateSize(true);
+          if (capturesMapInstance) {
+            capturesMapInstance.invalidateSize(true);
+          }
           window.print();
           if (mapSection) mapSection.style.display = '';
-        }, 900);
+        }, 1500);
       } else {
         setTimeout(() => window.print(), 150);
       }

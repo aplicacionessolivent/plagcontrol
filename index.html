@@ -12,6 +12,8 @@
   <link id="appleTouchIconLink" rel="apple-touch-icon" href="">
   <title>PlagControl Pro — Plataforma de Vigilancia y Control de Plagas</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --primary: #1e3a8a;
@@ -275,6 +277,64 @@
     .modal-header h3 { font-size: 1.05rem; color: var(--primary); }
     .btn-close { background: none; border: none; font-size: 1.6rem; color: #94a3b8; cursor: pointer; }
 
+    /* MAPA DE CAPTURAS (LEAFLET) */
+    #capturesMapContainer {
+      height: 460px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      z-index: 1;
+      background: #eef2f6;
+    }
+    .trap-pin-marker {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .trap-pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+      flex-shrink: 0;
+    }
+    .trap-pin-label {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #1e3a8a;
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+      line-height: 1.25;
+      letter-spacing: -0.1px;
+    }
+    .trap-pin-label .pin-id { color: #1e3a8a; font-weight: 800; }
+    .trap-pin-label .pin-m { color: #059669; }
+    .trap-pin-label .pin-h { color: #2563eb; }
+    .trap-pin-label .pin-d { color: #d97706; }
+    .map-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: #334155;
+    }
+    .map-legend-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .map-legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .print-only-section { display: none; }
+
     /* INFORME IMPRIMIBLE */
     @media print {
       header, .client-bar, nav.bottom-nav, .btn, .no-print, .filter-bar, #loginOverlay, #pinPromptModal, #printOptionsPanel { display: none !important; }
@@ -285,8 +345,8 @@
       .print-header { display: block !important; margin-bottom: 18px !important; border-bottom: 2px solid #1e3a8a !important; padding-bottom: 10px !important; page-break-inside: avoid !important; }
       .tab-content { display: block !important; }
       #tab-rutas, #tab-admin { display: none !important; }
-      .chart-container { height: 250px !important; max-height: 250px !important; width: 100% !important; margin-bottom: 24px !important; page-break-inside: avoid !important; }
-      .chart-container canvas { max-height: 250px !important; width: 100% !important; }
+      .chart-container { height: 345px !important; max-height: 345px !important; width: 100% !important; margin-bottom: 22px !important; page-break-inside: avoid !important; }
+      .chart-container canvas { max-height: 345px !important; width: 100% !important; }
       .table-responsive { max-height: none !important; overflow: visible !important; }
       #tab-datos {
         margin-top: 0 !important;
@@ -315,6 +375,26 @@
       body.print-hide-charts #chartCardEvolucion,
       body.print-hide-charts #chartCardPTD { display: none !important; }
       body.print-hide-table #tab-datos { display: none !important; }
+      #tab-mapa-print {
+        display: block !important;
+        page-break-before: always !important;
+        break-before: page !important;
+        margin-top: 0 !important;
+        padding-top: 4px !important;
+      }
+      body.print-hide-map #tab-mapa-print { display: none !important; }
+      #capturesMapContainer {
+        height: 690px !important;
+        width: 100% !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .trap-pin-dot, .trap-pin-label {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body.print-hide-col-0 .col-print-0,
       body.print-hide-col-1 .col-print-1,
       body.print-hide-col-2 .col-print-2,
@@ -493,6 +573,7 @@
         </div>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap:6px; font-size:0.78rem;">
           <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#1e3a8a;"><input type="checkbox" id="chkPrintCharts" checked> 📊 Gráficas</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#1e3a8a;"><input type="checkbox" id="chkPrintMap" checked> 🗺️ Mapa de capturas</label>
           <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="0" checked> Fecha / Hora</label>
           <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="1" checked> Trampa</label>
           <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="2" checked> Ubicación</label>
@@ -609,6 +690,34 @@
             </thead>
             <tbody id="tableBody"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SECCIÓN DE IMPRESIÓN: MAPA DE CAPTURAS     -->
+    <!-- (ÚLTIMA PÁGINA DEL INFORME PDF)            -->
+    <!-- ========================================== -->
+    <div id="tab-mapa-print" class="print-only-section">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">
+          <span>🗺️ Mapa de Distribución de Capturas</span>
+          <span id="mapScopeBadge" style="font-size:0.78rem; color:#475569; font-weight:600;"></span>
+        </div>
+        <div id="capturesMapContainer"></div>
+        <div class="map-legend-bar">
+          <div class="map-legend-items">
+            <strong>Leyenda:</strong>
+            <span><strong>M</strong> = Machos</span>
+            <span><strong>H</strong> = Hembras</span>
+            <span><strong>D</strong> = Descabezados</span>
+          </div>
+          <div class="map-legend-items">
+            <span><span class="map-legend-dot" style="background:#10b981;"></span>0 capturas</span>
+            <span><span class="map-legend-dot" style="background:#f59e0b;"></span>1–9 capturas</span>
+            <span><span class="map-legend-dot" style="background:#ef4444;"></span>10+ capturas</span>
+          </div>
+          <div id="mapTotalsSummary" style="font-weight:700; color:#1e3a8a;"></div>
         </div>
       </div>
     </div>
@@ -2017,7 +2126,122 @@
     function setAllPrintChecks(checked) {
       const cCharts = document.getElementById('chkPrintCharts');
       if (cCharts) cCharts.checked = checked;
+      const cMap = document.getElementById('chkPrintMap');
+      if (cMap) cMap.checked = checked;
       document.querySelectorAll('.chk-print-col').forEach(cb => cb.checked = checked);
+    }
+
+    // ==========================================
+    // MAPA INTERACTIVO DE CAPTURAS (LEAFLET)
+    // ==========================================
+    let capturesMapInstance = null;
+    let capturesMapLayerGroup = null;
+
+    function extractLatLngFromLink(link) {
+      if (!link || typeof link !== 'string') return null;
+      // Formatos comunes de Google Maps: ?q=39.45,-0.46  |  @39.45,-0.46  |  !3d39.45!4d-0.46  |  ll=39.45,-0.46
+      const patterns = [
+        /[?&]q=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/i,
+        /@(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/i,
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/i,
+        /[?&]ll=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/i,
+        /(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/
+      ];
+      for (const re of patterns) {
+        const m = link.match(re);
+        if (m) {
+          const lat = parseFloat(m[1]);
+          const lng = parseFloat(m[2]);
+          if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+            return [lat, lng];
+          }
+        }
+      }
+      return null;
+    }
+
+    function renderCapturesMap(filteredRecords, periodLabel) {
+      const container = document.getElementById('capturesMapContainer');
+      if (!container || typeof L === 'undefined') return;
+
+      const client = getActiveClient();
+      const traps = client.traps || [];
+      const totalsByTrap = {};
+      let sumM = 0, sumH = 0, sumD = 0, sumAll = 0;
+
+      (filteredRecords || []).forEach(r => {
+        const tid = r.trampa_id;
+        if (!totalsByTrap[tid]) totalsByTrap[tid] = { m: 0, h: 0, d: 0, tot: 0 };
+        const m = Number(r.machos) || 0;
+        const h = Number(r.hembras) || 0;
+        const d = Number(r.descabezados) || 0;
+        const tot = m + h + d;
+        totalsByTrap[tid].m += m;
+        totalsByTrap[tid].h += h;
+        totalsByTrap[tid].d += d;
+        totalsByTrap[tid].tot += tot;
+        sumM += m; sumH += h; sumD += d; sumAll += tot;
+      });
+
+      const badge = document.getElementById('mapScopeBadge');
+      if (badge) badge.textContent = `${client.name} • ${periodLabel}`;
+      const summary = document.getElementById('mapTotalsSummary');
+      if (summary) summary.textContent = `Total periodo: M:${sumM} · H:${sumH} · D:${sumD} (${sumAll})`;
+
+      if (!capturesMapInstance) {
+        capturesMapInstance = L.map(container, {
+          zoomControl: false,
+          attributionControl: true
+        }).setView([39.456, -0.46], 14);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 19
+        }).addTo(capturesMapInstance);
+
+        capturesMapLayerGroup = L.layerGroup().addTo(capturesMapInstance);
+      } else {
+        capturesMapLayerGroup.clearLayers();
+      }
+
+      const bounds = [];
+      traps.forEach(t => {
+        let coords = extractLatLngFromLink(t.link);
+        if (!coords) {
+          // Respaldo: buscar si algún registro de esta trampa tiene campo gps
+          const recWithGps = (client.records || []).find(r => r.trampa_id === t.id && r.gps);
+          if (recWithGps) coords = extractLatLngFromLink(recWithGps.gps);
+        }
+        if (!coords) return;
+
+        const stats = totalsByTrap[t.id] || { m: 0, h: 0, d: 0, tot: 0 };
+        const color = stats.tot === 0 ? '#10b981' : (stats.tot < 10 ? '#f59e0b' : '#ef4444');
+        const labelHtml = `
+          <div class="trap-pin-marker">
+            <span class="trap-pin-dot" style="background:${color};"></span>
+            <span class="trap-pin-label">
+              <span class="pin-id">${escapeHTML(t.id)}</span>
+              · <span class="pin-m">M:${stats.m}</span>
+              <span class="pin-h">H:${stats.h}</span>
+              <span class="pin-d">D:${stats.d}</span>
+            </span>
+          </div>
+        `;
+        const icon = L.divIcon({
+          className: '',
+          html: labelHtml,
+          iconSize: [0, 0],
+          iconAnchor: [7, 7]
+        });
+        L.marker(coords, { icon }).addTo(capturesMapLayerGroup);
+        bounds.push(coords);
+      });
+
+      capturesMapInstance.invalidateSize(true);
+      if (bounds.length > 0) {
+        capturesMapInstance.fitBounds(bounds, { padding: [45, 75], maxZoom: 16 });
+      }
     }
 
     function prepareAndPrint() {
@@ -2044,6 +2268,9 @@
       const showCharts = document.getElementById('chkPrintCharts') ? document.getElementById('chkPrintCharts').checked : true;
       document.body.classList.toggle('print-hide-charts', !showCharts);
 
+      const showMap = document.getElementById('chkPrintMap') ? document.getElementById('chkPrintMap').checked : true;
+      document.body.classList.toggle('print-hide-map', !showMap);
+
       let anyColChecked = false;
       document.querySelectorAll('.chk-print-col').forEach(cb => {
         const colIdx = cb.getAttribute('data-col');
@@ -2058,13 +2285,26 @@
 
       const cleanupPrint = () => {
         document.title = origTitle;
-        document.body.classList.remove('print-hide-charts', 'print-hide-table');
+        document.body.classList.remove('print-hide-charts', 'print-hide-table', 'print-hide-map');
         for (let i = 0; i <= 8; i++) document.body.classList.remove(`print-hide-col-${i}`);
         renderTable();
       };
 
       window.addEventListener('afterprint', cleanupPrint, { once: true });
-      setTimeout(() => window.print(), 120);
+
+      if (showMap) {
+        const mapSection = document.getElementById('tab-mapa-print');
+        if (mapSection) mapSection.style.display = 'block';
+        renderCapturesMap(chartFiltered, periodLabel);
+        // Dar tiempo a que Leaflet cargue las teselas del mapa antes de lanzar la impresión
+        setTimeout(() => {
+          if (capturesMapInstance) capturesMapInstance.invalidateSize(true);
+          window.print();
+          if (mapSection) mapSection.style.display = '';
+        }, 900);
+      } else {
+        setTimeout(() => window.print(), 150);
+      }
     }
 
     // ==========================================

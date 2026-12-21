@@ -592,6 +592,20 @@
           <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="7"> Operario</label>
           <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-print-col" data-col="8" checked> Observaciones</label>
         </div>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid #cbd5e1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:0.78rem;">
+          <strong style="color:#1e3a8a;">🗺️ Fechas para el Mapa:</strong>
+          <select id="printMapDateMode" onchange="toggleMapCustomDates()" style="padding:4px 8px; border:1.5px solid #93c5fd; border-radius:6px; background:white; font-weight:600; color:#1e3a8a; font-size:0.78rem;">
+            <option value="CHARTS">Usar las fechas de las gráficas</option>
+            <option value="LATEST">Solo el último conteo registrado</option>
+            <option value="CUSTOM">Intervalo propio para el mapa</option>
+          </select>
+          <span id="printMapCustomDatesWrap" style="display:none; align-items:center; gap:6px; flex-wrap:wrap;">
+            <label style="font-weight:600; color:#475569;">Desde:</label>
+            <input type="date" id="printMapDateFrom" style="padding:3px 6px; border:1.5px solid var(--border); border-radius:6px; font-size:0.78rem;">
+            <label style="font-weight:600; color:#475569;">Hasta:</label>
+            <input type="date" id="printMapDateTo" style="padding:3px 6px; border:1.5px solid var(--border); border-radius:6px; font-size:0.78rem;">
+          </span>
+        </div>
       </div>
 
       <div class="kpi-grid">
@@ -2266,6 +2280,56 @@
       }
     }
 
+    function toggleMapCustomDates() {
+      const modeSel = document.getElementById('printMapDateMode');
+      const wrap = document.getElementById('printMapCustomDatesWrap');
+      if (!modeSel || !wrap) return;
+      wrap.style.display = modeSel.value === 'CUSTOM' ? 'inline-flex' : 'none';
+    }
+
+    function getMapFilteredRecordsAndLabel(chartFiltered, chartPeriodLabel) {
+      const client = getActiveClient();
+      const allRecords = client.records || [];
+      const modeSel = document.getElementById('printMapDateMode');
+      const mode = modeSel ? modeSel.value : 'CHARTS';
+
+      if (mode === 'LATEST') {
+        let maxIso = '';
+        allRecords.forEach(r => {
+          const iso = getRecordIsoDay(r);
+          if (iso && iso > maxIso) maxIso = iso;
+        });
+        if (!maxIso) return { records: [], label: 'Sin registros' };
+        const latestRecords = allRecords.filter(r => getRecordIsoDay(r) === maxIso);
+        return { records: latestRecords, label: `Último conteo (${formatShortDate('', maxIso)})` };
+      }
+
+      if (mode === 'CUSTOM') {
+        const mFrom = document.getElementById('printMapDateFrom') ? document.getElementById('printMapDateFrom').value : '';
+        const mTo = document.getElementById('printMapDateTo') ? document.getElementById('printMapDateTo').value : '';
+        let list = allRecords;
+        if (mFrom) {
+          list = list.filter(r => {
+            const iso = getRecordIsoDay(r);
+            return !iso || iso >= mFrom;
+          });
+        }
+        if (mTo) {
+          list = list.filter(r => {
+            const iso = getRecordIsoDay(r);
+            return !iso || iso <= mTo;
+          });
+        }
+        let label = 'Histórico completo';
+        if (mFrom && mTo) label = `${formatShortDate('', mFrom)} al ${formatShortDate('', mTo)}`;
+        else if (mFrom) label = `Desde ${formatShortDate('', mFrom)}`;
+        else if (mTo) label = `Hasta ${formatShortDate('', mTo)}`;
+        return { records: list, label };
+      }
+
+      return { records: chartFiltered, label: chartPeriodLabel };
+    }
+
     function prepareAndPrint() {
       const client = getActiveClient();
       const trapSel = document.getElementById('filterTrapChart');
@@ -2317,7 +2381,8 @@
       if (showMap) {
         const mapSection = document.getElementById('tab-mapa-print');
         if (mapSection) mapSection.style.display = 'block';
-        renderCapturesMap(chartFiltered, periodLabel);
+        const mapData = getMapFilteredRecordsAndLabel(chartFiltered, periodLabel);
+        renderCapturesMap(mapData.records, mapData.label);
         // Dar tiempo a que Leaflet cargue las teselas del mapa antes de lanzar la impresión
         setTimeout(() => {
           if (capturesMapInstance) {
